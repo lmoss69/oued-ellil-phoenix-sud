@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Projet Street Foot &amp; Basket — Bejaoua, Oued Ellil (Lions Club Phoenix Sud)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #050505;
+      --gold-main: #D4AF37;
+      --gold-bright: #F5D061;
+      --gold-soft: #E5C158;
+      --glass-bg: rgba(14, 14, 18, 0.78);
+      --glass-border: rgba(212, 175, 55, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%);
+      color: #F4F4F5;
+    }
+    canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .glass-surface {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--glass-border);
+    }
+    .glass-hud {
+      background: rgba(10, 10, 13, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F5D061 0%, #D4AF37 55%, #B88A1E 100%);
+      color: #09090B;
+      border: 1px solid rgba(245, 208, 97, 0.65);
+      box-shadow: 0 2px 14px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+    }
+    .btn-glass {
+      background: rgba(24, 24, 28, 0.72);
+      color: #E4E4E7;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .btn-glass:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: rgba(212, 175, 55, 0.55);
+      color: #F5D061;
+    }
+    .toggle-btn[data-active="true"] {
+      background: linear-gradient(135deg, #F5D061 0%, #D4AF37 55%, #B88A1E 100%);
+      color: #09090B;
+      border-color: #F5D061;
+      font-weight: 700;
+      box-shadow: 0 2px 12px rgba(212, 175, 55, 0.25);
+    }
+    .toggle-btn[data-active="false"] {
+      background: rgba(20, 20, 24, 0.75);
+      color: #E4E4E7;
+      border-color: rgba(212, 175, 55, 0.22);
+    }
+    .toggle-btn[data-active="false"]:hover {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: rgba(212, 175, 55, 0.50);
+      color: #F5D061;
+    }
+    input[type="checkbox"] {
+      accent-color: #D4AF37;
+    }
+    aside::-webkit-scrollbar { width: 6px; }
+    aside::-webkit-scrollbar-track { background: rgba(10, 10, 12, 0.6); }
+    aside::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+    aside::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.65); }
+
+    /* Mobile scrollbars & safe-area polish */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .safe-pb {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .safe-pt {
+      padding-top: max(0.625rem, env(safe-area-inset-top));
+    }
+  </style>
+</head>
+<body class="antialiased min-h-[100dvh] flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="glass-surface safe-pt border-b px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 z-20">
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+      <div class="shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-black/70 border border-[#D4AF37]/45 flex items-center justify-center p-1 shadow-[0_0_16px_rgba(212,175,55,0.18)]" title="Lions Club Phoenix Sud">
+        <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Lions Club Phoenix Sud">
+          <path d="M30 52 C14 48, 8 30, 12 12 C18 22, 24 28, 32 34 C25 34, 18 32, 14 26 C18 38, 25 43, 33 45 C25 47, 19 46, 15 42 C20 50, 26 54, 34 55 Z" fill="#F5D061" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M70 52 C86 48, 92 30, 88 12 C82 22, 76 28, 68 34 C75 34, 82 32, 86 26 C82 38, 75 43, 67 45 C75 47, 81 46, 85 42 C80 50, 74 54, 66 55 Z" fill="#F5D061" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M36 40 C39 24, 48 14, 58 12 C56 17, 56 22, 62 24 C56 26, 56 32, 64 40 Z" fill="#F5D061" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="50" cy="61" r="24" fill="#F5D061" stroke="#1E3A8A" stroke-width="2.6"/>
+          <circle cx="50" cy="61" r="16.5" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.6"/>
+          <text x="50" y="44.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1E3A8A" letter-spacing="0.8">LIONS</text>
+          <text x="50" y="69" text-anchor="middle" font-size="24" font-weight="900" font-family="Georgia, serif" fill="#F5D061">L</text>
+          <text x="50" y="82.5" text-anchor="middle" font-size="4.6" font-weight="800" fill="#1E3A8A" letter-spacing="0.2">PHOENIX SUD</text>
+        </svg>
+      </div>
+
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#D4AF37]/15 text-[#F5D061] border border-[#D4AF37]/40">
+            Bejaoua, Oued Ellil • 36.8404° N, 10.0350° E
+          </span>
+          <h1 class="text-xs sm:text-base lg:text-lg font-bold tracking-tight text-[#FAFAFA] truncate">
+            Projet Street Foot &amp; Basket — Lions Club Phoenix Sud
+          </h1>
+        </div>
+        <p class="text-[11px] sm:text-xs text-[#A1A1AA] mt-0.5 truncate">
+          OSM + Satellite (500 m) • Orientation −20,5° • Dalle béton conservée
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
+      <a href="https://maps.app.goo.gl/BJPrQ8HZk17QBe6Q7" target="_blank" rel="noopener noreferrer" class="btn-glass px-2.5 py-1.5 min-h-[34px] inline-flex items-center rounded-lg text-[11px] sm:text-xs font-medium transition-all">
+        Maps ↗
+      </a>
+      <div class="inline-flex rounded-lg border border-[#D4AF37]/30 overflow-hidden text-[11px] sm:text-xs bg-black/50">
+        <button id="light-day" class="px-2 sm:px-2.5 py-1.5 min-h-[34px] font-medium transition-colors cursor-pointer" onclick="setLighting('day')">Jour</button>
+        <button id="light-sunset" class="px-2 sm:px-2.5 py-1.5 min-h-[34px] font-medium border-x border-[#D4AF37]/25 transition-colors cursor-pointer" onclick="setLighting('sunset')">Crépuscule</button>
+        <button id="light-night" class="px-2 sm:px-2.5 py-1.5 min-h-[34px] font-medium transition-colors cursor-pointer" onclick="setLighting('night')">Nuit LED</button>
+      </div>
+      <button onclick="exportPNG()" class="btn-gold px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer">
+        Exporter PNG
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE TAB SWITCHER (Shown only below lg) -->
+  <div class="lg:hidden glass-surface border-b px-3 py-1.5 grid grid-cols-2 gap-1.5 text-xs z-10">
+    <button id="mob-tab-view" onclick="setMobileTab('view')" class="toggle-btn min-h-[36px] rounded-lg border font-semibold transition-all cursor-pointer" data-active="true">
+      Vue 3D / 2D
+    </button>
+    <button id="mob-tab-info" onclick="setMobileTab('info')" class="toggle-btn min-h-[36px] rounded-lg border font-semibold transition-all cursor-pointer" data-active="false">
+      Infos &amp; Budget
+    </button>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 relative">
+
+    <!-- 3D & 2D VIEWPORT -->
+    <section id="panel-viewport" class="lg:col-span-8 xl:col-span-9 flex flex-col h-[62vh] sm:h-[68vh] min-h-[360px] lg:h-auto lg:min-h-0 relative border-b lg:border-b-0 lg:border-r border-[#D4AF37]/25">
+      <!-- Camera Bar -->
+      <div class="glass-surface border-b flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 overflow-x-auto no-scrollbar whitespace-nowrap text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="hidden sm:inline text-[#E5C158] font-semibold mr-1">Vue :</span>
+          <button id="cam-global" onclick="setCamera('global')" class="toggle-btn px-2.5 py-1.5 min-h-[34px] rounded-md border font-medium transition-all cursor-pointer" data-active="true">Vue Terrain 3D</button>
+          <button id="cam-radius500" onclick="setCamera('radius500')" class="toggle-btn px-2.5 py-1.5 min-h-[34px] rounded-md border font-medium transition-all cursor-pointer" data-active="false">Drone 500 m</button>
+          <button id="cam-plan2d" onclick="setCamera('plan2d')" class="toggle-btn px-2.5 py-1.5 min-h-[34px] rounded-md border font-medium transition-all cursor-pointer" data-active="false">Plan 2D Terrain</button>
+          <button id="cam-map500" onclick="setCamera('map500')" class="toggle-btn px-2.5 py-1.5 min-h-[34px] rounded-md border font-medium transition-all cursor-pointer" data-active="false">Carte 2D (500 m)</button>
+          <button id="cam-foot" onclick="setCamera('foot')" class="toggle-btn px-2.5 py-1.5 min-h-[34px] rounded-md border font-medium transition-all cursor-pointer" data-active="false">Zone Foot</button>
+          <button id="cam-basket" onclick="setCamera('basket')" class="toggle-btn px-2.5 py-1.5 min-h-[34px] rounded-md border font-medium transition-all cursor-pointer" data-active="false">Zone Basket</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 pl-1">
+          <button onclick="zoomBy(-12)" class="btn-glass px-2.5 py-1.5 min-h-[34px] rounded-md cursor-pointer font-bold" title="Zoomer">+</button>
+          <button onclick="zoomBy(12)" class="btn-glass px-2.5 py-1.5 min-h-[34px] rounded-md cursor-pointer font-bold" title="Dézoomer">−</button>
+          <button id="btn-autorotate" onclick="toggleAutoRotate()" class="btn-glass px-2.5 py-1.5 min-h-[34px] rounded-md cursor-pointer font-medium">Rotation</button>
+        </div>
+      </div>
+
+      <!-- Canvas -->
+      <div id="canvas-wrap" class="relative flex-1 w-full min-h-[300px] overflow-hidden bg-[#050505]">
+        <canvas id="scene" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Floating Smoked-Glass Gold HUD (compact on mobile) -->
+        <div class="pointer-events-none absolute bottom-2.5 left-2.5 right-16 sm:right-3 flex flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
+          <div class="glass-hud px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg">
+            <span class="text-[#A1A1AA]">A Foot :</span>
+            <strong id="hud-foot" class="font-mono ml-0.5 sm:ml-1 text-[#FAFAFA]">27,40 × 18,60 m</strong>
+          </div>
+          <div class="glass-hud px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg">
+            <span class="text-[#A1A1AA]">B Basket :</span>
+            <strong id="hud-basket" class="font-mono ml-0.5 sm:ml-1 text-[#F5D061]">39,50 × 23,97 m</strong>
+          </div>
+          <div class="hidden sm:block glass-hud px-2.5 py-1.5 rounded-lg">
+            <span class="text-[#A1A1AA]">Sol :</span>
+            <strong id="hud-surface" class="ml-1 text-[#FAFAFA]">Béton brut conservé</strong>
+          </div>
+          <div class="glass-hud px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg">
+            <span class="text-[#A1A1AA]">Cam :</span>
+            <strong id="hud-dist" class="font-mono ml-0.5 sm:ml-1 text-[#E5C158]">76 m</strong>
+          </div>
+        </div>
+
+        <!-- Mobile Quick-Toggle Button for Options & Budget -->
+        <button onclick="setMobileTab('info')" class="lg:hidden btn-gold absolute bottom-2.5 right-2.5 px-2.5 py-2 min-h-[38px] rounded-xl text-[11px] font-bold flex items-center gap-1 shadow-lg cursor-pointer" title="Options & Budget">
+          <span>⚙️</span><span class="hidden xs:inline">Options</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR (SMOKED GLASS) -->
+    <aside id="panel-sidebar" class="hidden lg:block lg:col-span-4 xl:col-span-3 bg-[rgba(10,10,13,0.92)] backdrop-blur-md p-3.5 sm:p-4 safe-pb overflow-y-auto space-y-4">
+
+      <!-- SECTION 1: TERRAINS & DIMENSIONS FIXES -->
+      <div class="glass-surface border rounded-xl p-3.5 space-y-3 shadow-lg">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#E5C158]">
+          1. Terrains &amp; Dimensions Fixes
+        </h2>
+        <div class="space-y-1.5">
+          <span class="text-xs text-[#A1A1AA] font-medium">État du sol (dalle existante) :</span>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <button id="surf-raw" onclick="setSurface('raw')" class="toggle-btn px-2 py-2 rounded-lg border font-semibold text-center cursor-pointer transition-all leading-tight" data-active="true">
+              Béton brut conservé<br><span class="text-[10px] opacity-80 font-normal">(Projet)</span>
+            </button>
+            <button id="surf-paint" onclick="setSurface('paint')" class="toggle-btn px-2 py-2 rounded-lg border font-semibold text-center cursor-pointer transition-all leading-tight" data-active="false">
+              Peinture légère<br><span class="text-[10px] opacity-80 font-normal">(Zones clés)</span>
+            </button>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[#D4AF37]/20 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#A1A1AA]">Terrain A (Foot, NE) :</span>
+            <span class="font-mono font-semibold text-[#FAFAFA] text-right">27,40 × 18,60 m <span class="text-[#E5C158]">(510 m²)</span></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#A1A1AA]">Terrain B (Basket, SO) :</span>
+            <span class="font-mono font-semibold text-[#FAFAFA] text-right">39,50 × 23,97 m <span class="text-[#E5C158]">(947 m²)</span></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#A1A1AA]">Décalage Ouest (A/B) :</span>
+            <span class="font-mono font-medium text-[#FAFAFA]">12,10 m</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#A1A1AA]">Tracé FIBA Basket :</span>
+            <span class="font-mono font-medium text-[#F5D061]">28,00 × 15,00 m (R 6,75 m)</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#A1A1AA]">Orientation réelle :</span>
+            <span class="font-mono font-medium text-[#E5C158]">−20,5° (ONO-ESE)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: AMÉNAGEMENTS & ENVIRONNEMENT 500M -->
+      <div class="glass-surface border rounded-xl p-3.5 space-y-1.5 shadow-lg">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#E5C158] mb-2">
+          2. Aménagements &amp; Alentours (500 m)
+        </h2>
+
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Cages de foot (×2 acier + filets)</span>
+          <input type="checkbox" id="opt-goals" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Paniers de basket (×2 renforcés)</span>
+          <input type="checkbox" id="opt-hoops" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Clôture pare-ballons (périphérie)</span>
+          <input type="checkbox" id="opt-fence" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Éclairage LED (4 mâts 8 m)</span>
+          <input type="checkbox" id="opt-lights" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Bancs &amp; point d'eau</span>
+          <input type="checkbox" id="opt-benches" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Signalétique Lions Club Phoenix Sud</span>
+          <input type="checkbox" id="opt-lions" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Arbres, parking (voitures) &amp; poste STEG</span>
+          <input type="checkbox" id="opt-piste" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 text-[#F4F4F5] cursor-pointer hover:text-[#F5D061] transition-colors">
+          <span>Quartier réel OSM (186 rues, 500 m)</span>
+          <input type="checkbox" id="opt-houses" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs py-1 pt-2 border-t border-[#D4AF37]/20 text-[#F5D061] cursor-pointer">
+          <span class="font-semibold">Repères &amp; cercle 500 m</span>
+          <input type="checkbox" id="opt-dims" checked onchange="onOptChange()" class="w-4 h-4 rounded" />
+        </label>
+      </div>
+
+      <!-- SECTION 3: REPÈRES RÉELS DANS UN RAYON DE 500 M -->
+      <div class="glass-surface border rounded-xl p-3.5 space-y-2 text-xs shadow-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold uppercase tracking-wider text-[#E5C158]">
+            3. Repères Réels (Rayon 500 m)
+          </h2>
+          <span class="font-mono text-[11px] text-[#A1A1AA]">OSM</span>
+        </div>
+        <div class="space-y-1.5">
+          <button onclick="focusLandmark(16, 62, 110)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>Terrain vague / Espace Nord</span>
+            <span class="font-mono font-semibold text-[#F5D061]">64 m N</span>
+          </button>
+          <button onclick="focusLandmark(52.5, -150.6, 140)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>Lycée Ibn Fourat &amp; Bus</span>
+            <span class="font-mono font-semibold text-[#F5D061]">159 m S</span>
+          </button>
+          <button onclick="focusLandmark(-23, -352.4, 210)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>Stade &amp; Complexe Sportif</span>
+            <span class="font-mono font-semibold text-[#F5D061]">353 m S</span>
+          </button>
+          <button onclick="focusLandmark(313.4, -236.2, 180)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>Jardin Public</span>
+            <span class="font-mono font-semibold text-[#F5D061]">392 m SE</span>
+          </button>
+          <button onclick="focusLandmark(391.3, -81.3, 180)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>Mosquée Bejaoua</span>
+            <span class="font-mono font-semibold text-[#F5D061]">400 m E</span>
+          </button>
+          <button onclick="focusLandmark(-325.5, 285.5, 180)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>Résidence El Fairouz (R+3)</span>
+            <span class="font-mono font-semibold text-[#F5D061]">433 m NO</span>
+          </button>
+          <button onclick="focusLandmark(251.8, 413.8, 220)" class="btn-glass w-full flex justify-between items-center px-2.5 py-1.5 rounded-lg text-left cursor-pointer transition-all">
+            <span>RN7 Tunis–Tabarka / Bus 16C</span>
+            <span class="font-mono font-semibold text-[#F5D061]">484 m NE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 4: ESTIMATION BUDGÉTAIRE -->
+      <div class="glass-surface border rounded-xl p-3.5 space-y-2.5 text-xs shadow-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold uppercase tracking-wider text-[#E5C158]">
+            4. Estimation Budgétaire (TND)
+          </h2>
+          <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#D4AF37]/15 text-[#F5D061] border border-[#D4AF37]/30">Dossier Jury</span>
+        </div>
+
+        <div id="budget-rows" class="space-y-1.5"></div>
+
+        <div class="pt-2.5 border-t border-[#D4AF37]/25 flex items-baseline justify-between">
+          <span class="font-bold text-sm text-[#FAFAFA]">Total indicatif</span>
+          <span id="budget-total" class="font-mono text-sm font-extrabold text-[#F5D061]">—</span>
+        </div>
+        <p class="text-[11px] text-[#A1A1AA] leading-relaxed">
+          Économie majeure grâce à la conservation de la dalle béton existante. Impact direct sur les jeunes du quartier Bejaoua et du Lycée Ibn Fourat (159 m).
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // EMBEDDED REAL OPENSTREETMAP + SATELLITE 500M GIS DATASET (BEJAOUA, OUED ELLIL)
+    // Center (0, 0) = 36.840390 N, 10.035008 E (exact Google Maps pin)
+    // =========================================================================
+    const GIS = {"lat":36.84039,"lon":10.035008,"angleDeg":-20.5,"roads":[{"k":"res","p":[[-4.5,234.5],[23.9,221.8],[26.7,220.3],[30.4,214.1],[44.1,185.4],[52.2,171.6],[53.3,170.1],[57.7,166.6],[63.6,162.7],[97.2,150.3],[122.1,140.9],[164.5,123.5],[188.3,113.7],[213.4,104.3]]},{"k":"res","p":[[-139.1,-103.8],[-103.4,-13.6],[-94.3,9.4],[-83.2,35.5],[-70.8,67.2],[-58.8,96.2],[-42.2,142.4],[-14.9,208.1],[-4.5,234.5],[3.6,254.8],[24.3,306.6]]},{"k":"res","p":[[193.8,493.4],[202.4,514.8],[208.3,528.0],[220.3,555.0]]},{"k":"res","p":[[-394.4,424.2],[-387.6,421.7],[-334.3,401.0]]},{"k":"res","p":[[273.6,405.1],[280.7,425.1],[293.8,461.3],[306.3,500.9]]},{"k":"res","p":[[271.8,253.0],[301.5,245.1],[324.6,238.1],[345.4,231.8],[364.9,225.3],[398.9,211.5],[427.9,201.1],[452.9,196.8],[480.9,183.8],[512.1,172.4],[536.9,163.0],[572.6,150.9]]},{"k":"res","p":[[271.7,256.0],[240.2,275.2],[233.3,275.1],[226.6,273.3],[207.7,265.3],[205.3,264.2],[182.9,253.9],[161.4,243.1],[129.0,227.7],[111.9,219.1],[67.8,195.8],[44.1,185.4],[20.7,173.3],[-2.8,161.3],[-24.9,150.9],[-42.2,142.4]]},{"k":"res","p":[[108.5,-170.1],[150.0,-55.2],[160.5,-28.2],[171.7,-1.3],[181.0,21.7],[193.4,53.3],[205.5,83.7],[213.4,104.3],[223.5,128.0],[233.4,154.3],[249.3,194.8],[257.6,216.3],[258.4,218.5],[271.8,253.0],[271.7,256.0],[287.5,283.7],[289.8,288.0],[338.3,390.8]]},{"k":"res","p":[[-251.2,319.9],[-252.0,321.4],[-254.1,322.4],[-348.7,355.4],[-351.5,357.5],[-380.9,370.3],[-410.2,380.6],[-439.7,391.1]]},{"k":"res","p":[[448.1,-21.2],[449.5,-12.3],[452.7,8.7],[455.2,25.3],[456.4,33.4],[462.9,59.5],[466.5,81.1],[476.8,140.7],[477.3,153.5],[478.7,163.1],[480.9,183.8],[490.3,225.3],[495.7,253.3],[496.3,257.8],[500.7,279.0],[506.7,304.1],[508.5,311.9]]},{"k":"res","p":[[80.6,494.7],[89.0,520.8],[98.4,545.2]]},{"k":"res","p":[[384.7,111.1],[439.0,105.3]]},{"k":"res","p":[[77.6,-255.0],[150.0,-274.1]]},{"k":"res","p":[[324.4,-20.0],[316.9,-82.4]]},{"k":"res","p":[[182.9,468.3],[188.8,494.7]]},{"k":"res","p":[[394.8,-57.7],[402.1,-5.9]]},{"k":"res","p":[[75.3,7.3],[94.1,57.3]]},{"k":"res","p":[[130.9,-337.4],[124.7,-374.3]]},{"k":"res","p":[[70.8,264.8],[55.2,227.1]]},{"k":"res","p":[[239.5,-363.4],[230.2,-398.8]]},{"k":"res","p":[[421.3,-59.8],[428.8,-9.6]]},{"k":"res","p":[[88.2,-224.6],[157.8,-240.7]]},{"k":"res","p":[[168.2,63.7],[188.3,113.7]]},{"k":"res","p":[[129.5,268.8],[126.9,263.5],[125.5,260.3],[111.9,219.1]]},{"k":"res","p":[[374.8,334.0],[412.8,317.6]]},{"k":"res","p":[[304.0,187.7],[331.8,177.2]]},{"k":"res","p":[[112.9,118.1],[155.8,101.4]]},{"k":"res","p":[[315.8,-320.0],[251.5,-299.8]]},{"k":"res","p":[[351.6,62.4],[360.9,143.1]]},{"k":"res","p":[[208.5,165.1],[224.5,205.2]]},{"k":"res","p":[[386.8,132.3],[440.8,126.8]]},{"k":"res","p":[[306.3,68.7],[305.0,41.3]]},{"k":"res","p":[[446.2,-127.6],[453.7,-61.4]]},{"k":"res","p":[[315.8,273.7],[378.5,250.8]]},{"k":"res","p":[[219.3,-110.7],[237.5,-53.4]]},{"k":"res","p":[[203.7,19.2],[196.3,-41.2]]},{"k":"res","p":[[364.6,188.0],[346.4,144.8]]},{"k":"res","p":[[-32.8,-88.3],[-82.9,-68.6]]},{"k":"res","p":[[171.8,471.0],[161.7,432.4]]},{"k":"res","p":[[302.9,108.3],[307.3,146.6]]},{"k":"res","p":[[252.6,322.9],[207.9,292.6]]},{"k":"res","p":[[242.9,-200.6],[258.0,-154.8]]},{"k":"res","p":[[384.4,-171.2],[396.8,-196.0]]},{"k":"res","p":[[328.9,299.3],[391.0,274.6]]},{"k":"res","p":[[-351.5,357.5],[-383.0,272.0],[-387.0,265.4]]},{"k":"res","p":[[-380.9,370.3],[-409.1,295.6]]},{"k":"res","p":[[288.8,110.1],[286.8,71.5]]},{"k":"res","p":[[426.1,-60.1],[416.7,-118.5]]},{"k":"res","p":[[224.9,17.1],[216.9,-48.0]]},{"k":"res","p":[[-30.6,12.9],[-83.2,35.5]]},{"k":"res","p":[[502.6,66.4],[466.5,81.1]]},{"k":"res","p":[[260.7,113.6],[256.5,76.5]]},{"k":"res","p":[[378.1,45.0],[456.4,33.4]]},{"k":"res","p":[[328.3,-286.9],[258.9,-265.7]]},{"k":"res","p":[[472.2,294.6],[412.8,317.6]]},{"k":"res","p":[[416.6,241.9],[430.6,282.7]]},{"k":"res","p":[[373.8,17.2],[452.7,8.7]]},{"k":"res","p":[[435.5,-244.4],[446.7,-209.0],[457.5,-179.5],[473.5,-137.1],[483.9,-106.7],[492.5,-83.1],[497.2,-67.9],[507.8,-36.3],[510.4,-29.4],[520.2,-3.3],[528.5,21.0],[546.9,74.4],[557.0,104.2],[559.5,111.3],[565.6,129.4],[572.6,150.9]]},{"k":"res","p":[[326.4,161.5],[331.8,177.2],[336.7,200.4]]},{"k":"res","p":[[552.3,202.3],[527.0,212.5],[490.3,225.3]]},{"k":"res","p":[[112.0,24.4],[146.8,9.1],[171.7,-1.3]]},{"k":"res","p":[[-6.3,74.5],[-28.8,84.6],[-58.8,96.2]]},{"k":"res","p":[[452.9,196.8],[458.9,226.2],[468.9,268.4]]},{"k":"res","p":[[335.0,-271.9],[238.5,-212.8],[201.7,-201.2]]},{"k":"res","p":[[389.1,149.2],[441.9,145.2],[476.8,140.7]]},{"k":"res","p":[[181.0,21.7],[203.7,19.2],[224.9,17.1],[244.7,14.9]]},{"k":"res","p":[[427.9,201.1],[441.0,232.9],[456.6,272.6]]},{"k":"res","p":[[277.6,-525.6],[329.4,-419.1],[349.8,-378.4],[353.4,-369.8],[358.6,-357.5],[368.7,-333.8]]},{"k":"res","p":[[380.9,71.1],[433.0,63.4],[462.9,59.5]]},{"k":"res","p":[[363.2,308.8],[374.8,334.0],[392.6,373.7]]},{"k":"res","p":[[146.8,9.1],[156.2,32.2],[168.2,63.7]]},{"k":"res","p":[[-293.2,515.7],[-319.8,441.9],[-334.3,401.0],[-348.7,355.4]]},{"k":"res","p":[[6.0,103.5],[34.9,91.7],[69.2,78.3]]},{"k":"res","p":[[-24.9,150.9],[-16.3,131.8],[-15.6,129.7],[-14.3,125.7],[-15.0,120.9],[-28.8,84.6]]},{"k":"res","p":[[161.2,185.3],[171.8,210.4],[172.4,212.6],[172.5,214.2],[172.6,215.9]]},{"k":"res","p":[[298.0,173.9],[304.0,187.7],[324.6,238.1]]},{"k":"res","p":[[253.5,-513.2],[306.1,-405.9],[310.0,-400.0],[315.2,-391.8],[319.8,-381.5],[326.1,-368.3],[331.2,-357.7],[344.0,-327.1]]},{"k":"res","p":[[488.0,-256.5],[502.5,-212.3],[522.7,-155.9]]},{"k":"res","p":[[239.7,78.6],[253.0,115.0],[265.5,148.3]]},{"k":"res","p":[[34.0,245.6],[47.2,275.2],[57.2,298.5]]},{"k":"res","p":[[252.3,-95.1],[286.9,-108.0],[317.3,-118.8]]},{"k":"res","p":[[338.6,319.8],[363.2,308.8],[400.3,291.7]]},{"k":"res","p":[[324.2,66.5],[329.1,103.9],[334.5,145.2]]},{"k":"res","p":[[409.6,-158.4],[424.6,-166.2],[429.8,-168.5],[438.7,-172.2],[457.5,-179.5]]},{"k":"res","p":[[-431.5,320.8],[-410.2,380.6],[-394.4,424.2]]},{"k":"res","p":[[286.9,-108.0],[278.0,-132.2],[269.1,-158.8]]},{"k":"res","p":[[193.6,-316.2],[186.0,-351.4],[176.7,-387.1]]},{"k":"res","p":[[-69.9,-33.7],[-82.9,-68.6],[-98.8,-114.0]]},{"k":"res","p":[[308.4,5.6],[305.2,-16.5],[297.0,-75.0]]},{"k":"res","p":[[47.2,275.2],[70.8,264.8],[95.1,255.3]]},{"k":"res","p":[[426.0,344.1],[481.6,322.2],[508.5,311.9]]},{"k":"res","p":[[-21.5,-62.0],[-32.8,-88.3],[-35.2,-96.1],[-37.8,-104.2],[-42.1,-114.1],[-46.8,-127.4]]},{"k":"res","p":[[305.2,-16.5],[324.4,-20.0],[343.9,-22.8],[345.6,-22.5]]},{"k":"res","p":[[301.5,245.1],[276.5,182.7],[261.7,148.6]]},{"k":"res","p":[[352.4,-431.1],[394.5,-338.6],[400.8,-325.4],[406.9,-309.1],[421.0,-275.2],[435.5,-244.4]]},{"k":"res","p":[[481.6,322.2],[472.2,294.6],[463.8,270.1]]},{"k":"res","p":[[150.0,-55.2],[122.6,-43.6],[89.8,-29.0]]},{"k":"major","p":[[-494.4,-19.2],[-381.8,-46.2],[-366.6,-49.8],[-354.9,-52.9],[-338.3,-57.1],[-314.1,-63.0],[-296.2,-67.2],[-274.5,-71.9],[-258.6,-75.8],[-249.2,-78.1],[-239.2,-80.3],[-229.0,-82.9],[-217.7,-85.6],[-203.3,-89.3],[-190.3,-92.2],[-171.9,-96.2],[-155.1,-100.0],[-139.1,-103.8],[-123.9,-107.4],[-112.9,-110.1],[-98.8,-114.0],[-79.1,-119.0],[-62.6,-123.4],[-46.8,-127.4],[-23.0,-134.8],[-14.3,-137.1],[14.3,-144.6],[105.5,-169.4],[108.5,-170.1],[204.1,-191.8],[215.5,-194.4],[242.9,-200.6],[299.4,-214.2],[327.9,-219.7],[353.5,-226.9],[380.6,-232.7],[435.5,-244.4],[464.7,-250.9],[488.0,-256.5],[492.2,-257.5],[514.9,-263.0],[525.0,-265.7]]},{"k":"res","p":[[246.2,-509.9],[254.0,-480.5],[257.7,-467.9],[262.6,-454.7],[271.9,-434.3],[280.3,-412.0],[293.5,-378.6],[305.2,-347.5],[315.8,-320.0],[321.2,-306.7],[328.3,-286.9],[335.0,-271.9],[353.5,-226.9],[362.7,-202.7],[363.8,-199.7],[364.4,-196.1],[359.9,-182.9],[348.6,-160.4],[342.8,-148.7],[340.8,-141.7],[342.2,-133.8],[357.3,-98.2],[360.0,-87.8],[362.2,-73.6],[364.0,-54.0],[364.9,-44.6],[371.1,0.2],[372.2,6.1],[373.8,17.2],[375.7,31.2],[378.1,45.0],[379.4,59.2],[380.9,71.1],[384.7,111.1],[386.8,132.3],[387.8,140.7],[389.1,149.2],[394.2,176.7],[398.9,211.5]]},{"k":"res","p":[[558.4,-167.5],[549.5,-164.7],[522.7,-155.9],[473.5,-137.1],[446.2,-127.6],[437.7,-125.4],[423.4,-120.7],[416.7,-118.5],[398.7,-113.5],[357.3,-98.2],[347.1,-93.9],[338.7,-90.3],[331.1,-87.5],[316.9,-82.4],[297.0,-75.0],[279.0,-69.2],[262.5,-62.6],[256.7,-60.4],[237.5,-53.4],[216.9,-48.0],[211.2,-46.0],[196.3,-41.2],[160.5,-28.2],[101.2,-3.0],[75.3,7.3],[73.2,8.2],[44.6,16.2],[-20.4,42.6],[-70.8,67.2]]},{"k":"res","p":[[102.3,92.3],[112.9,118.1],[122.1,140.9],[131.7,165.1]]},{"k":"res","p":[[34.9,91.7],[44.9,115.6],[54.7,139.7],[63.6,162.7]]},{"k":"res","p":[[177.6,-313.0],[191.8,-240.7],[201.7,-201.2],[204.1,-191.8]]},{"k":"res","p":[[237.5,-53.4],[242.2,-6.1],[244.7,14.9],[248.9,48.3]]},{"k":"res","p":[[441.9,145.2],[440.8,126.8],[439.0,105.3],[433.0,63.4]]},{"k":"res","p":[[156.2,32.2],[120.3,46.2],[94.1,57.3],[65.8,69.8]]},{"k":"res","p":[[439.2,-60.4],[446.3,-31.6],[448.1,-21.2]]},{"k":"res","p":[[458.9,226.2],[441.0,232.9],[416.6,241.9],[381.3,255.8]]},{"k":"res","p":[[209.6,-319.8],[227.9,-248.7],[238.5,-212.8],[242.9,-200.6]]},{"k":"res","p":[[371.1,0.2],[402.1,-5.9],[428.8,-9.6],[449.5,-12.3]]},{"k":"res","p":[[349.4,3.3],[346.6,-20.9],[345.6,-22.5]]},{"k":"res","p":[[180.4,362.0],[244.5,344.0],[247.9,342.6],[249.6,339.8],[252.6,322.9]]},{"k":"res","p":[[359.9,-182.9],[384.4,-171.2],[409.6,-158.4],[412.5,-154.4],[414.9,-147.6],[423.4,-120.7]]},{"k":"res","p":[[25.4,-33.6],[51.2,-43.2],[79.0,-53.2]]},{"k":"res","p":[[297.5,-185.4],[323.3,-172.5],[337.9,-165.9],[348.6,-160.4],[360.8,-153.5],[386.0,-141.0],[388.0,-138.4],[391.0,-133.1],[398.7,-113.5]]},{"k":"res","p":[[14.3,-144.6],[37.1,-84.2],[51.2,-43.2],[73.2,8.2]]},{"k":"res","p":[[193.2,-101.5],[219.3,-110.7],[244.0,-120.2],[278.0,-132.2],[308.6,-141.2]]},{"k":"res","p":[[280.3,-412.0],[230.2,-398.8],[176.7,-387.1],[152.9,-381.5],[124.7,-374.3],[39.9,-353.4]]},{"k":"res","p":[[367.2,381.6],[338.6,319.8],[328.9,299.3],[315.8,273.7],[301.5,245.1]]},{"k":"res","p":[[8.5,-73.7],[-21.5,-62.0],[-53.1,-43.3],[-69.9,-33.7],[-103.4,-13.6]]},{"k":"res","p":[[249.3,194.8],[276.5,182.7],[298.0,173.9],[326.4,161.5],[320.3,146.2]]},{"k":"res","p":[[89.0,520.8],[188.8,494.7],[193.8,493.4],[231.5,483.9],[232.7,482.9],[233.3,481.6]]},{"k":"res","p":[[380.6,-232.7],[391.1,-205.2],[394.6,-198.1],[396.8,-196.0],[400.9,-195.1],[406.9,-195.3],[411.5,-196.6],[446.7,-209.0]]},{"k":"res","p":[[253.0,115.0],[260.7,113.6],[288.8,110.1],[302.9,108.3],[329.1,103.9]]},{"k":"res","p":[[394.2,176.7],[364.6,188.0],[336.7,200.4],[345.4,231.8]]},{"k":"res","p":[[118.3,202.6],[161.2,185.3],[184.2,174.9],[208.5,165.1],[233.4,154.3]]},{"k":"res","p":[[375.9,-443.4],[396.6,-405.0],[422.0,-352.2],[431.5,-330.1],[440.8,-307.1],[464.7,-250.9]]},{"k":"res","p":[[221.5,-176.7],[178.1,-154.6],[176.3,-152.1],[176.4,-147.7],[185.8,-125.7],[193.2,-101.5],[197.7,-89.7],[202.2,-75.3],[211.2,-46.0]]},{"k":"res","p":[[193.4,53.3],[248.9,48.3],[271.5,45.4],[305.0,41.3],[375.7,31.2]]},{"k":"res","p":[[327.9,-219.7],[334.4,-201.8],[335.9,-198.3],[335.8,-195.7],[323.3,-172.5],[308.6,-141.2],[317.3,-118.8],[331.1,-87.5]]},{"k":"res","p":[[182.9,253.9],[200.7,216.4],[208.8,211.5],[224.5,205.2],[249.3,194.8]]},{"k":"res","p":[[-14.3,-137.1],[8.5,-73.7],[25.4,-33.6],[44.6,16.2]]},{"k":"res","p":[[252.6,322.9],[265.8,326.5],[270.9,327.8],[273.6,331.3],[274.9,336.0],[277.5,342.8],[281.0,363.0],[283.6,379.7],[287.8,402.1]]},{"k":"major","p":[[434.6,360.9],[392.6,373.7],[367.2,381.6],[338.3,390.8],[287.8,402.1],[273.6,405.1],[204.5,421.3],[161.7,432.4],[-20.2,478.4],[-44.0,483.8],[-56.6,487.1],[-78.1,492.8],[-125.9,506.5],[-144.2,511.8],[-185.8,524.7],[-242.2,543.5]]},{"k":"res","p":[[496.3,257.8],[468.9,268.4],[463.8,270.1],[456.6,272.6],[430.6,282.7],[402.1,295.6]]},{"k":"res","p":[[145.8,74.0],[155.8,101.4],[164.5,123.5],[174.0,149.1],[184.2,174.9],[200.7,216.4]]},{"k":"res","p":[[306.1,-405.9],[329.4,-419.1],[352.4,-431.1],[375.9,-443.4]]},{"k":"res","p":[[67.8,195.8],[69.7,192.6],[72.7,190.1],[106.5,175.0],[131.7,165.1],[174.0,149.1],[223.5,128.0]]},{"k":"res","p":[[-14.9,208.1],[-3.9,205.1],[2.7,202.7],[5.6,201.5],[8.7,198.8],[20.7,173.3],[30.8,152.4],[33.8,149.9],[37.4,147.6],[54.7,139.7],[87.9,125.9]]},{"k":"res","p":[[79.0,-53.2],[89.8,-29.0],[101.2,-3.0],[112.0,24.4],[120.3,46.2],[134.3,78.7]]},{"k":"res","p":[[3.6,254.8],[34.0,245.6],[46.4,239.4],[50.0,236.9],[52.8,232.9],[55.2,227.1],[58.1,220.8],[67.8,195.8]]},{"k":"res","p":[[271.5,45.4],[268.9,18.3],[269.5,14.3],[273.1,8.6],[279.2,6.6],[308.4,5.6],[349.4,3.3],[371.1,0.2]]},{"k":"res","p":[[215.5,-194.4],[221.5,-176.7],[234.5,-144.5],[244.0,-120.2],[252.3,-95.1],[262.5,-62.6]]},{"k":"res","p":[[102.8,278.2],[102.1,280.2],[100.4,281.4],[57.2,298.5],[31.0,308.5],[29.6,308.9],[28.3,309.0],[26.0,308.3],[25.0,307.6],[24.3,306.6]]},{"k":"res","p":[[39.9,-353.4],[52.7,-319.1],[64.7,-287.2],[77.6,-255.0],[88.2,-224.6],[95.8,-205.6],[108.5,-170.1]]},{"k":"res","p":[[305.2,-347.5],[242.9,-329.3],[209.6,-319.8],[193.6,-316.2],[177.6,-313.0],[142.1,-306.9],[64.7,-287.2]]},{"k":"res","p":[[52.7,-319.1],[130.9,-337.4],[134.9,-338.1],[186.0,-351.4],[231.9,-361.4],[239.5,-363.4],[293.5,-378.6]]},{"k":"res","p":[[364.0,-54.0],[394.8,-57.7],[421.3,-59.8],[426.1,-60.1],[439.2,-60.4],[453.7,-61.4],[463.7,-62.1],[477.6,-64.2],[497.2,-67.9]]},{"k":"res","p":[[95.8,-205.6],[158.6,-221.5],[160.9,-223.2],[161.6,-225.8],[160.3,-232.8],[157.8,-240.7],[150.0,-274.1],[142.1,-306.9],[134.9,-338.1]]},{"k":"res","p":[[-2.8,161.3],[14.1,128.9],[6.0,103.5],[-6.3,74.5],[-20.4,42.6],[-30.6,12.9],[-42.9,-17.6],[-53.1,-43.3]]},{"k":"res","p":[[387.8,140.7],[360.9,143.1],[346.4,144.8],[334.5,145.2],[320.3,146.2],[307.3,146.6],[265.5,148.3],[261.7,148.6],[233.4,154.3]]},{"k":"res","p":[[44.6,16.2],[53.8,42.6],[65.8,69.8],[69.2,78.3],[79.1,102.5],[87.9,125.9],[97.2,150.3],[106.5,175.0],[118.3,202.6]]},{"k":"res","p":[[299.4,-214.2],[301.7,-207.8],[302.0,-203.3],[301.4,-199.9],[297.5,-185.4],[290.5,-171.8],[288.5,-169.0],[286.0,-167.3],[269.1,-158.8],[258.0,-154.8],[245.6,-148.9],[234.5,-144.5],[185.8,-125.7]]},{"k":"res","p":[[205.5,83.7],[239.7,78.6],[256.5,76.5],[286.8,71.5],[306.3,68.7],[324.2,66.5],[351.6,62.4],[379.4,59.2]]},{"k":"res","p":[[14.1,128.9],[44.9,115.6],[79.1,102.5],[102.3,92.3],[134.3,78.7],[145.8,74.0],[168.2,63.7],[193.4,53.3]]},{"k":"res","p":[[231.9,-361.4],[242.9,-329.3],[251.5,-299.8],[258.9,-265.7],[257.8,-259.8],[256.3,-257.4],[227.9,-248.7],[191.8,-240.7],[160.3,-232.8]]},{"k":"res","p":[[455.2,25.3],[487.1,23.5],[528.5,21.0],[548.9,19.6],[575.0,18.0],[583.2,17.7]]},{"k":"res","p":[[364.9,225.3],[378.5,250.8],[381.3,255.8],[391.0,274.6],[400.3,291.7],[402.1,295.6],[412.8,317.6],[426.0,344.1],[434.6,360.9]]},{"k":"res","p":[[338.3,390.8],[327.7,398.8],[280.7,425.1],[248.7,447.5],[228.7,457.0],[182.9,468.3],[171.8,471.0],[80.6,494.7],[55.3,494.4],[29.8,490.7],[-20.2,478.4]]},{"k":"res","p":[[-108.6,-363.7],[-23.0,-134.8]]},{"k":"res","p":[[-286.3,225.5],[-290.6,224.5],[-295.9,227.2],[-345.0,245.7],[-352.1,248.3],[-360.1,251.7],[-387.0,265.4],[-409.1,295.6],[-431.5,320.8],[-455.2,346.9]]},{"k":"res","p":[[448.1,-21.2],[507.8,-36.3]]},{"k":"res","p":[[487.1,23.5],[502.6,66.4],[509.4,89.9],[515.7,111.2],[517.4,117.0],[517.7,120.1],[517.6,121.6],[517.7,123.6]]},{"k":"res","p":[[180.4,362.0],[204.5,421.3]]},{"k":"res","p":[[118.3,202.6],[129.0,227.7]]},{"k":"res","p":[[58.1,220.8],[85.4,236.7],[87.9,239.2],[95.1,255.3],[102.6,273.9],[103.0,276.0],[102.8,278.2]]},{"k":"res","p":[[129.5,268.8],[133.4,274.8],[138.6,280.3],[144.2,286.2],[149.9,295.9],[180.4,362.0]]},{"k":"res","p":[[172.6,215.9],[172.1,217.4],[170.8,220.7],[161.4,243.1]]},{"k":"res","p":[[-42.9,-17.6],[-94.3,9.4]]},{"k":"res","p":[[-149.9,177.2],[-115.5,165.1],[-62.6,150.8],[-42.2,142.4]]},{"k":"res","p":[[-167.0,127.1],[-149.9,177.2]]},{"k":"res","p":[[-307.1,144.9],[-306.6,143.3],[-306.0,142.5],[-281.1,122.4],[-190.5,56.9]]},{"k":"res","p":[[-149.9,177.2],[-257.5,212.8],[-265.5,214.7],[-268.1,215.4],[-271.7,214.9]]},{"k":"res","p":[[-294.3,176.0],[-167.0,127.1]]},{"k":"res","p":[[-271.7,214.9],[-277.9,210.2],[-294.3,176.0],[-306.9,148.6],[-307.3,147.4],[-307.1,144.9]]},{"k":"res","p":[[-239.2,-80.3],[-195.6,38.7],[-192.6,48.5],[-190.5,56.9],[-167.0,127.1]]},{"k":"res","p":[[-251.2,319.9],[-250.8,319.0],[-250.9,317.2],[-280.3,239.1],[-284.4,230.6],[-286.3,225.5]]},{"k":"res","p":[[-22.3,263.4],[-21.3,263.6],[-19.9,263.4],[3.6,254.8]]},{"k":"res","p":[[-62.6,150.8],[-24.0,261.3],[-23.1,263.0],[-22.3,263.4]]},{"k":"res","p":[[326.4,452.5],[324.8,451.7],[322.1,451.6],[293.8,461.3]]},{"k":"res","p":[[233.3,481.6],[233.9,480.1],[233.8,477.5],[228.7,457.0]]},{"k":"res","p":[[-494.4,-19.2],[-515.6,-82.2],[-550.8,-178.0]]},{"k":"path","p":[[-169.6,461.2],[-169.0,453.0],[-160.1,425.1],[-148.7,372.5],[-141.7,332.5],[-145.5,320.5],[-141.7,309.0],[-126.5,300.2],[-103.7,289.4],[-70.7,273.5],[-55.5,269.7],[-22.3,263.4]]},{"k":"path","p":[[-141.7,309.0],[-141.1,300.2],[-143.6,292.6],[-143.6,283.7],[-142.4,271.0],[-141.1,253.9],[-137.3,239.3],[-132.2,221.5],[-125.9,205.1],[-120.2,187.9],[-115.5,165.1]]},{"k":"path","p":[[287.5,283.7],[274.6,288.1],[261.6,290.4],[256.6,289.0],[250.7,283.3],[243.1,277.2],[240.2,275.2]]},{"k":"res","p":[[205.3,264.2],[220.3,234.1],[257.6,216.3]]}],"osmBuildings":[{"p":[[376.5,-93.8],[385.0,-67.6],[416.5,-77.9],[414.0,-85.5],[417.2,-86.5],[411.1,-105.2]],"h":6.5,"n":""},{"p":[[175.5,434.6],[181.8,459.9],[194.4,456.7],[194.1,455.5],[188.1,431.5]],"h":7.5,"n":""},{"p":[[188.1,431.5],[195.9,429.6],[201.8,453.6],[194.1,455.5]],"h":6.5,"n":""},{"p":[[195.9,429.6],[201.6,428.1],[202.3,431.2],[207.5,452.2],[201.8,453.6]],"h":6.5,"n":""},{"p":[[202.3,431.2],[207.5,430.0],[212.5,451.2],[207.5,452.2]],"h":6.5,"n":""},{"p":[[207.5,430.0],[218.1,427.3],[223.1,448.8],[212.5,451.2]],"h":6.5,"n":""},{"p":[[220.9,423.7],[226.2,447.1],[238.6,444.3],[233.3,420.9]],"h":6.5,"n":""},{"p":[[233.3,420.9],[257.7,414.1],[262.1,431.5],[258.2,434.4],[246.5,437.1],[247.7,441.9],[238.6,444.3]],"h":6.5,"n":""},{"p":[[159.6,436.8],[167.2,463.8],[156.3,466.9],[148.9,439.7]],"h":6.5,"n":""},{"p":[[148.9,439.7],[138.4,442.2],[145.0,469.3],[145.2,470.5],[155.7,468.0]],"h":6.5,"n":""},{"p":[[138.4,442.2],[129.8,444.3],[136.7,471.4],[145.0,469.3]],"h":6.5,"n":""},{"p":[[129.8,444.3],[121.2,446.8],[121.5,448.2],[127.4,473.8],[127.5,474.6],[137.3,473.3],[136.7,471.4]],"h":6.5,"n":""},{"p":[[121.5,448.2],[110.9,451.0],[116.7,476.0],[127.4,473.8]],"h":6.5,"n":""},{"p":[[110.9,451.0],[100.2,453.4],[106.5,479.1],[116.7,476.0]],"h":6.5,"n":""},{"p":[[100.2,453.4],[89.5,456.0],[96.7,481.3],[106.5,479.1]],"h":6.5,"n":""},{"p":[[89.5,456.0],[80.5,458.5],[87.3,483.4],[96.7,481.3]],"h":6.5,"n":""},{"p":[[80.5,458.5],[70.9,460.8],[74.6,473.1],[78.2,485.6],[87.3,483.4]],"h":6.5,"n":""},{"p":[[78.2,485.6],[67.5,487.2],[64.9,475.8],[74.6,473.1]],"h":6.5,"n":""},{"p":[[70.9,460.8],[62.8,463.1],[64.9,475.8],[74.6,473.1]],"h":6.5,"n":""},{"p":[[62.8,463.1],[51.8,465.3],[54.7,477.3],[64.9,475.8]],"h":6.5,"n":""},{"p":[[64.9,475.8],[54.7,477.3],[56.6,486.8],[67.5,487.2]],"h":6.5,"n":""},{"p":[[51.8,465.3],[41.6,468.0],[44.8,478.7],[54.7,477.3]],"h":6.5,"n":""},{"p":[[44.8,478.7],[46.5,485.5],[56.6,486.8],[54.7,477.3]],"h":6.5,"n":""},{"p":[[41.6,468.0],[33.1,470.7],[36.4,485.2],[42.7,486.5],[46.5,485.5]],"h":6.5,"n":""},{"p":[[36.4,485.2],[24.6,483.6],[22.0,473.2],[33.1,470.7]],"h":6.5,"n":""},{"p":[[-67.9,-369.8],[-80.2,-365.6],[-64.5,-320.2],[-52.3,-324.4]],"h":6.5,"n":""},{"p":[[-347.8,350.9],[-257.1,316.0],[-290.6,224.5],[-295.9,227.2],[-356.3,257.2],[-383.0,272.0]],"h":11.5,"n":"اقامة الفيروز"}],"specialZones":[{"k":"mosque","p":[[367.2,-60.7],[362.9,-97.2],[413.8,-115.2],[417.2,-86.5],[419.8,-67.5]]},{"k":"sports_centre","p":[[-11.4,-472.7],[53.4,-302.6],[-72.2,-258.0],[-111.7,-365.0],[-106.8,-387.4]]},{"k":"stadium_pitch","p":[[-34.5,-303.8],[28.5,-325.4],[-5.8,-425.3],[-68.8,-403.6]]},{"k":"garden","p":[[339.9,-233.0],[329.2,-266.0],[244.6,-212.7]]},{"k":"site_parking","p":[[34.7,16.0],[-20.0,36.6],[-25.4,23.9],[30.4,4.6]]}],"genHouses":[[-114.8,64.3,9.9,10.0,6.6,0,0,1],[-109.5,78.3,11.7,9.8,6.6,3,0,1],[-110.3,30.6,10.3,10.3,6.2,2,0,1],[-105.0,44.6,12.4,10.6,7.2,1,1,1],[-99.8,58.7,13.0,9.6,8.4,0,2,1],[-94.5,72.7,11.4,9.4,6.8,2,1,1],[-89.3,86.8,10.8,9.8,8.4,3,0,1],[-84.0,100.8,12.3,11.1,8.4,3,0,1],[-90.0,39.0,11.0,11.3,8.4,0,0,1],[-84.8,53.1,12.4,11.4,6.6,0,0,1],[-79.5,67.1,10.0,11.2,6.2,3,0,1],[-74.3,81.2,12.9,11.4,7.2,3,0,1],[-69.0,95.2,12.3,10.0,8.4,3,1,1],[-63.8,109.3,10.4,8.6,6.6,3,0,1],[-111.8,-65.0,10.8,9.1,8.4,3,1,1],[-106.6,-50.9,12.3,10.2,6.2,2,1,1],[-101.3,-36.9,9.8,10.6,6.6,2,1,1],[-90.8,-8.7,12.9,11.0,8.4,0,0,1],[-80.3,19.4,10.8,9.1,8.4,1,3,1],[-69.8,47.5,9.5,10.2,6.2,1,1,1],[-59.3,75.6,12.1,11.4,7.2,1,1,1],[-102.1,-84.6,11.5,11.3,8.4,1,1,1],[-96.8,-70.6,10.0,10.3,6.6,2,1,1],[-91.6,-56.5,12.8,10.9,6.6,2,1,1],[-86.3,-42.5,10.0,10.9,8.4,0,0,1],[-75.8,-14.4,9.8,11.0,7.2,0,1,1],[-65.3,13.7,11.9,9.9,6.2,3,0,1],[-54.8,41.8,12.3,9.0,6.6,1,1,1],[-44.3,69.9,11.6,10.5,6.2,3,1,1],[-33.8,98.0,10.1,10.4,6.2,3,0,1],[-28.6,112.1,11.2,10.5,6.2,1,2,1],[-23.3,126.1,12.6,11.2,6.8,1,2,1],[-60.8,-20.0,10.5,10.1,6.2,3,1,1],[-50.3,8.1,10.4,10.0,8.4,2,1,1],[-39.8,36.2,11.2,8.9,6.6,2,0,1],[-29.3,64.3,10.3,11.4,8.4,2,1,1],[-3.1,134.6,12.5,10.5,6.2,2,0,1],[-61.6,-67.7,11.9,10.9,6.8,0,0,1],[-56.4,-53.7,12.1,10.7,6.6,2,0,1],[-46.6,-73.3,10.0,10.8,6.2,3,1,1],[-41.4,-59.3,12.2,10.7,6.8,0,1,1],[21.7,109.3,12.4,9.4,7.2,1,3,1],[-21.1,-50.8,10.9,11.2,7.2,3,2,1],[-15.9,-36.8,10.3,9.4,6.2,2,1,1],[-27.2,-112.6,11.7,10.6,6.2,3,3,1],[-21.9,-98.6,11.1,11.4,6.2,2,0,1],[-16.7,-84.5,12.7,9.7,7.2,0,0,1],[-6.1,-56.4,9.6,10.6,7.2,0,1,1],[-0.9,-42.4,11.5,8.6,7.2,1,0,1],[66.6,92.5,9.9,10.4,6.2,0,1,1],[2.8,-123.8,11.8,10.5,6.2,3,0,1],[8.1,-109.8,10.8,9.2,8.4,1,2,1],[13.3,-95.7,9.6,10.7,6.6,3,0,1],[18.6,-81.7,10.3,8.5,6.6,3,1,1],[23.8,-67.6,10.0,10.4,6.2,1,0,1],[29.1,-53.6,12.9,10.0,7.2,2,0,1],[44.8,-11.4,10.6,10.5,6.2,1,1,1],[50.1,2.6,11.9,11.1,8.4,2,2,1],[60.6,30.7,12.4,9.5,6.8,2,1,1],[65.9,44.8,11.4,9.9,6.6,2,1,1],[71.1,58.8,10.0,11.2,7.2,3,0,1],[81.6,86.9,9.8,9.6,7.2,1,2,1],[91.3,67.3,12.7,10.1,6.6,2,0,1],[96.6,81.3,10.8,11.4,6.6,1,2,1],[38.0,-121.0,10.0,9.7,6.6,2,1,1],[43.3,-106.9,11.8,9.1,7.2,2,1,1],[48.5,-92.9,12.9,9.1,6.2,3,0,1],[53.8,-78.8,12.2,10.8,6.6,1,2,1],[59.1,-64.8,10.6,8.9,6.2,0,1,1],[69.6,-36.7,11.8,8.5,7.2,0,3,1],[74.8,-22.6,10.0,10.3,6.8,0,0,1],[80.1,-8.6,12.6,10.7,8.4,2,0,1],[90.6,19.5,10.7,11.2,6.2,1,0,1],[95.8,33.6,11.1,10.3,6.2,0,2,1],[106.3,61.7,11.2,9.4,6.8,1,1,1],[111.6,75.7,10.7,11.2,8.4,3,3,1],[58.3,-112.5,11.1,11.1,7.2,2,1,1],[63.5,-98.5,10.8,9.0,6.6,1,1,1],[68.8,-84.4,9.9,9.3,8.4,2,1,1],[74.0,-70.4,10.3,11.4,6.6,0,1,1],[78.5,-104.1,11.7,9.7,6.6,2,0,1],[83.8,-90.0,11.9,11.3,6.6,1,1,1],[89.0,-76.0,9.7,9.7,6.8,0,1,1],[94.3,-61.9,10.0,10.2,6.6,3,0,1],[99.5,-47.9,12.5,9.9,6.2,0,0,1],[110.0,-19.8,11.8,11.3,7.2,0,0,1],[120.5,8.3,11.3,10.4,7.2,0,2,1],[104.0,-81.6,12.2,11.4,6.8,2,0,1],[109.3,-67.5,10.2,10.5,7.2,0,0,1],[114.5,-53.5,11.9,10.2,6.2,0,1,1],[125.0,-25.4,10.1,10.7,6.8,3,0,1],[-159.3,373.4,18.4,17.6,9.0,3,0,2],[-139.7,425.9,22.2,19.0,6.5,3,0,2],[-129.9,452.1,16.9,16.9,9.0,2,0,2],[-131.2,362.9,21.9,16.8,9.0,2,0,2],[-121.4,389.2,19.6,18.4,9.0,1,0,2],[-111.6,415.4,20.1,18.9,6.5,2,0,2],[-101.8,441.6,22.9,17.7,9.0,3,0,2],[-92.0,467.8,18.2,16.0,7.5,0,0,2],[-132.5,273.7,22.9,19.2,7.5,2,0,2],[-112.9,326.2,22.7,19.8,6.8,0,0,2],[-103.1,352.4,22.5,19.9,6.5,3,0,2],[-93.3,378.7,17.7,16.6,7.5,1,0,2],[-83.5,404.9,21.5,15.6,6.8,1,0,2],[-73.7,431.1,19.9,19.0,9.0,2,0,2],[-63.9,457.3,23.0,16.4,7.5,1,0,2],[-114.2,237.0,20.2,18.2,7.5,1,0,2],[-104.4,263.2,16.9,18.9,6.5,0,0,2],[-84.8,315.7,18.0,15.8,7.5,1,0,2],[-75.0,341.9,17.9,17.2,9.0,1,0,2],[-65.2,368.1,19.2,15.1,6.5,1,0,2],[-55.4,394.4,20.8,16.5,6.8,0,0,2],[-45.6,420.6,18.1,17.1,6.5,3,0,2],[-35.8,446.8,20.8,16.4,9.0,1,0,2],[-105.7,174.1,21.0,14.2,6.5,0,0,2],[-95.9,200.3,16.7,17.5,9.0,2,0,2],[-86.1,226.5,21.3,15.0,7.5,0,0,2],[-76.3,252.7,19.0,16.6,7.5,1,0,2],[-56.7,305.2,17.6,19.8,7.5,2,0,2],[-46.9,331.4,17.1,20.0,6.8,3,0,2],[-37.1,357.6,19.2,16.2,7.5,2,0,2],[-27.3,383.9,20.4,16.6,6.8,0,0,2],[-17.5,410.1,22.2,15.3,7.5,0,0,2],[-7.7,436.3,21.3,16.1,7.5,0,0,2],[2.1,462.5,17.2,17.8,7.5,3,0,2],[-107.1,84.9,16.2,19.8,9.0,2,0,2],[-97.3,111.1,21.2,16.4,6.8,3,0,2],[-87.4,137.3,22.2,19.0,6.8,1,0,2],[-67.8,189.8,16.8,14.9,7.5,2,0,2],[-58.0,216.0,19.2,17.7,6.5,2,0,2],[-48.2,242.2,21.3,19.8,6.5,3,0,2],[-28.6,294.7,19.3,17.3,6.5,2,0,2],[-18.8,320.9,18.1,14.5,6.5,0,0,2],[-9.0,347.1,19.7,16.7,6.5,3,0,2],[0.8,373.4,21.6,18.8,6.8,3,0,2],[10.6,399.6,19.8,14.9,9.0,1,0,2],[-59.3,126.8,16.2,16.4,7.5,2,0,2],[-39.7,179.3,16.1,14.3,6.5,0,0,2],[-29.9,205.5,21.1,19.1,9.0,1,0,2],[-20.1,231.7,18.1,16.8,9.0,3,0,2],[-0.5,284.2,20.8,16.4,9.0,3,0,2],[9.3,310.4,16.3,15.5,7.5,3,0,2],[19.1,336.6,17.3,14.7,6.8,3,0,2],[28.9,362.9,19.4,14.1,7.5,3,0,2],[38.7,389.1,21.1,17.2,7.5,2,0,2],[48.5,415.3,17.7,17.1,9.0,3,0,2],[-109.7,-93.5,22.0,17.5,9.0,1,0,2],[-11.6,168.8,22.7,14.7,9.0,1,0,2],[-1.8,195.0,20.1,17.3,6.8,3,0,2],[27.6,273.7,21.7,18.8,6.8,3,0,2],[47.2,326.1,22.8,15.5,6.5,2,0,2],[57.0,352.3,21.3,15.0,9.0,2,0,2],[76.6,404.8,16.6,15.0,6.5,1,0,2],[16.5,158.3,20.9,17.8,6.5,3,0,2],[104.7,394.3,19.8,14.2,6.8,0,0,2],[114.5,420.5,22.7,19.4,7.5,3,0,2],[132.8,383.8,16.3,14.5,6.5,2,0,2],[142.6,410.0,17.4,15.7,6.5,3,0,2],[170.7,399.5,22.5,14.4,7.5,1,0,2],[-36.5,-240.4,19.5,14.3,9.0,1,0,2],[-26.7,-214.2,19.8,16.8,7.5,0,0,2],[-16.9,-188.0,16.1,16.3,6.5,3,0,2],[-7.1,-161.8,20.7,15.1,7.5,1,0,2],[100.8,126.7,19.9,17.0,9.0,3,0,2],[120.4,179.2,18.0,17.9,7.5,3,0,2],[-8.4,-250.9,16.6,16.1,7.5,1,0,2],[1.4,-224.7,21.8,16.8,7.5,2,0,2],[11.2,-198.5,17.2,17.3,7.5,0,0,2],[148.5,168.7,21.7,14.5,6.8,3,0,2],[226.9,378.5,20.7,16.0,9.0,0,0,2],[236.7,404.7,21.2,17.5,9.0,1,0,2],[29.5,-235.2,16.8,19.3,9.0,1,0,2],[68.7,-130.3,18.1,17.2,6.5,2,0,2],[137.4,53.3,22.4,15.1,6.8,0,0,2],[225.6,289.3,17.7,16.8,7.5,3,0,2],[255.0,368.0,16.8,14.8,9.0,1,0,2],[264.8,394.2,18.9,15.5,6.8,2,0,2],[-20.9,-455.5,22.6,16.3,6.5,3,0,2],[28.2,-324.4,20.1,14.6,9.0,3,0,2],[38.0,-298.2,21.7,19.1,9.0,3,0,2],[47.8,-272.0,21.4,18.4,9.0,2,0,2],[57.6,-245.7,19.1,17.7,6.8,2,0,2],[67.4,-219.5,22.0,18.9,6.5,0,0,2],[106.6,-114.6,17.4,19.9,9.0,3,0,2],[116.4,-88.4,17.6,18.2,9.0,1,0,2],[126.2,-62.1,21.6,15.4,7.5,2,0,2],[136.0,-35.9,20.5,16.4,9.0,3,0,2],[145.8,-9.7,20.9,16.1,6.8,1,0,2],[194.9,121.4,17.2,15.8,7.5,2,0,2],[204.7,147.7,17.2,16.6,7.5,3,0,2],[243.9,252.6,22.9,17.8,6.5,2,0,2],[263.5,305.0,21.2,18.8,9.0,2,0,2],[7.2,-466.1,21.9,15.4,9.0,2,0,2],[17.1,-439.8,21.8,16.1,6.8,1,0,2],[26.9,-413.6,16.1,17.2,6.8,2,0,2],[36.7,-387.4,22.0,18.8,6.8,2,0,2],[56.3,-334.9,22.0,19.2,6.5,0,0,2],[66.1,-308.7,17.7,15.0,6.8,3,0,2],[124.9,-151.3,23.0,14.9,7.5,2,0,2],[134.7,-125.1,16.2,14.5,6.5,0,0,2],[144.5,-98.9,17.5,14.7,9.0,0,0,2],[154.3,-72.6,18.9,15.9,6.5,0,0,2],[164.1,-46.4,22.2,18.6,7.5,3,0,2],[173.9,-20.2,20.4,14.6,6.5,1,0,2],[35.3,-476.6,22.1,17.3,6.8,2,0,2],[45.2,-450.3,20.2,14.7,9.0,1,0,2],[55.0,-424.1,17.0,16.8,6.5,3,0,2],[64.8,-397.9,21.3,14.8,6.5,3,0,2],[74.6,-371.6,19.0,19.9,6.8,3,0,2],[84.4,-345.4,16.4,16.9,6.5,0,0,2],[94.2,-319.2,18.9,16.6,6.5,2,0,2],[143.2,-188.1,21.0,17.1,6.8,0,0,2],[153.0,-161.8,18.5,15.0,7.5,2,0,2],[162.8,-135.6,17.8,18.8,6.5,1,0,2],[172.6,-109.4,18.6,18.5,6.8,0,0,2],[182.4,-83.2,20.0,17.7,9.0,3,0,2],[192.2,-56.9,22.0,19.2,9.0,1,0,2],[211.8,-4.5,21.2,17.6,7.5,3,0,2],[73.3,-460.8,17.8,17.3,9.0,3,0,2],[83.1,-434.6,18.0,18.4,9.0,1,0,2],[92.9,-408.4,21.0,18.6,6.8,1,0,2],[102.7,-382.2,18.5,17.1,9.0,2,0,2],[112.5,-355.9,16.8,17.6,6.5,1,0,2],[171.3,-198.6,20.2,16.0,9.0,0,0,2],[181.1,-172.3,20.6,16.4,6.8,3,0,2],[190.9,-146.1,20.3,18.1,9.0,3,0,2],[200.7,-119.9,21.3,16.7,9.0,3,0,2],[210.5,-93.7,18.5,18.6,6.8,2,0,2],[220.3,-67.4,21.5,18.7,6.5,2,0,2],[230.1,-41.2,18.9,14.3,6.5,2,0,2],[259.6,37.5,19.8,17.3,6.5,0,0,2],[269.4,63.7,21.4,16.6,6.8,2,0,2],[279.2,89.9,22.4,19.7,9.0,0,0,2],[318.4,194.8,17.4,14.3,7.5,1,0,2],[328.2,221.1,16.3,16.2,6.8,0,0,2],[338.0,247.3,20.7,17.2,6.5,2,0,2],[347.8,273.5,16.9,19.2,7.5,0,0,2],[357.6,299.7,20.9,14.4,6.5,0,0,2],[111.2,-445.1,23.0,19.2,6.8,0,0,2],[121.0,-418.9,17.0,19.8,6.5,2,0,2],[130.8,-392.7,18.9,16.2,6.8,1,0,2],[140.6,-366.4,22.5,16.5,7.5,2,0,2],[170.0,-287.8,20.5,19.9,7.5,3,0,2],[209.2,-182.8,21.0,14.4,6.8,3,0,2],[219.0,-156.6,19.1,17.8,6.5,2,0,2],[228.8,-130.4,21.4,14.6,7.5,3,0,2],[238.6,-104.2,17.3,19.8,6.8,1,0,2],[248.4,-77.9,17.4,15.0,9.0,0,0,2],[258.2,-51.7,22.2,15.2,6.8,0,0,2],[268.0,-25.5,18.5,19.8,6.5,2,0,2],[287.7,27.0,20.0,14.6,7.5,1,0,2],[307.3,79.4,18.4,14.6,6.5,0,0,2],[336.7,158.1,20.8,16.8,9.0,1,0,2],[346.5,184.3,17.2,15.2,9.0,0,0,2],[356.3,210.6,18.7,17.5,6.8,2,0,2],[139.3,-455.6,17.3,18.6,9.0,3,0,2],[149.1,-429.4,16.5,17.8,7.5,2,0,2],[198.1,-298.3,21.6,18.8,6.5,2,0,2],[207.9,-272.0,21.9,15.4,9.0,3,0,2],[227.5,-219.6,20.4,14.2,9.0,1,0,2],[256.9,-140.9,17.9,16.4,6.5,1,0,2],[266.7,-114.7,18.1,15.6,6.8,0,0,2],[276.5,-88.4,19.4,15.7,7.5,0,0,2],[286.3,-62.2,22.5,15.7,6.8,0,0,2],[315.8,16.5,22.1,17.9,6.5,0,0,2],[345.2,95.1,22.9,15.2,9.0,0,0,2],[374.6,173.8,17.8,19.9,6.8,2,0,2],[384.4,200.0,19.8,17.7,6.5,2,0,2],[394.2,226.3,21.9,17.5,6.8,3,0,2],[226.2,-308.8,20.8,14.4,9.0,2,0,2],[236.0,-282.5,17.4,19.6,9.0,3,0,2],[275.2,-177.6,19.8,18.6,6.5,3,0,2],[285.0,-151.4,19.3,18.1,6.5,3,0,2],[294.8,-125.2,17.0,18.0,6.8,0,0,2],[304.6,-99.0,21.0,17.9,9.0,0,0,2],[373.3,84.6,17.8,15.5,7.5,1,0,2],[402.7,163.3,17.9,15.3,6.5,0,0,2],[412.5,189.5,16.3,19.8,6.8,2,0,2],[422.3,215.8,17.2,19.4,7.5,1,0,2],[264.1,-293.0,20.9,15.8,9.0,3,0,2],[322.9,-135.7,18.0,18.9,6.8,1,0,2],[332.7,-109.5,16.6,16.3,9.0,1,0,2],[352.3,-57.0,20.3,18.4,6.8,2,0,2],[440.6,179.0,21.4,19.9,7.5,2,0,2],[292.2,-303.6,19.8,19.1,9.0,1,0,2],[360.8,-120.0,16.6,15.1,7.5,2,0,2],[370.6,-93.7,20.4,16.8,6.8,0,0,2],[380.4,-67.5,22.6,19.1,9.0,0,0,2],[449.1,116.1,20.4,15.7,6.8,2,0,2],[379.1,-156.7,20.9,14.4,6.8,3,0,2],[398.7,-104.2,21.2,16.5,6.5,2,0,2],[408.6,-78.0,16.8,14.3,7.5,1,0,2],[438.0,0.7,22.6,18.9,9.0,1,0,2],[358.2,-298.3,17.9,18.0,6.5,2,0,2],[368.0,-272.1,22.4,17.4,9.0,3,0,2],[377.8,-245.9,17.9,19.9,6.5,1,0,2],[436.7,-88.5,17.9,15.6,6.5,1,0,2],[456.3,-36.1,18.7,14.6,9.0,3,0,2],[466.1,-9.8,21.3,18.1,6.5,0,0,2],[415.7,-230.2,16.4,14.1,6.5,2,0,2],[445.1,-151.5,20.4,14.1,6.8,0,0,2],[464.8,-99.0,21.4,17.6,6.5,3,0,2]],"landmarks":[{"x":52.5,"y":-150.6,"d":159,"name":"Lycée Ibn Fourat","ar":"معهد ابن فرات","cat":"school"},{"x":-23.0,"y":-352.4,"d":353,"name":"Stade & Complexe Sportif","ar":"الملعب الرياضي","cat":"sport"},{"x":313.4,"y":-236.2,"d":392,"name":"Jardin Public","ar":"حديقة عمومية","cat":"park"},{"x":391.3,"y":-81.3,"d":400,"name":"Mosquée Bejaoua","ar":"جامع بجاوة","cat":"mosque"},{"x":-325.5,"y":285.5,"d":433,"name":"Résidence El Fairouz","ar":"إقامة الفيروز","cat":"res"},{"x":251.8,"y":413.8,"d":484,"name":"Arrêt 16C Chabbaou / RN7","ar":"قسم 16س - الطريق الوطنية 7","cat":"bus"},{"x":16.0,"y":62.0,"d":64,"name":"Grand terrain vague (Nord)","ar":"ساحة ترابية","cat":"site"}]};
+
+    const SITE_ANGLE = GIS.angleDeg * Math.PI / 180;
+    const COS_A = Math.cos(SITE_ANGLE);
+    const SIN_A = Math.sin(SITE_ANGLE);
+
+    function L2W(u, v, z = 0) {
+      return [u * COS_A - v * SIN_A, u * SIN_A + v * COS_A, z];
+    }
+    function L2W2(u, v) {
+      return [u * COS_A - v * SIN_A, u * SIN_A + v * COS_A];
+    }
+
+    // =========================================================================
+    // GLOBAL APPLICATION STATE (FIXED DIMENSIONS A/B)
+    // =========================================================================
+    const state = {
+      viewMode: '3d', // '3d' | 'plan2d' | 'map500'
+      activeCamBtn: 'global',
+      surface: 'raw',
+      lighting: 'day',
+      // Terrain A (North-East) = Street Foot slab 27.40 x 18.60 m (playing field 25.0 x 16.2 m)
+      footSlabL: 27.40,
+      footSlabW: 18.60,
+      footL: 25.0,
+      footW: 16.2,
+      // Terrain B (South-West) = Street Basket slab 39.50 x 23.97 m (official FIBA 28.0 x 15.0 m)
+      basketSlabL: 39.50,
+      basketSlabW: 23.97,
+      basketL: 28.0,
+      basketW: 15.0,
+      opts: {
+        goals: true,
+        hoops: true,
+        fence: true,
+        lights: true,
+        benches: true,
+        lions: true,
+        piste: true,
+        houses: true,
+        dims: true
+      },
+      autoRotate: false,
+      cam: {
+        yaw: -1.18,
+        pitch: 0.56,
+        dist: 76,
+        targetX: 2,
+        targetY: -2,
+        targetZ: 1.0
+      },
+      targetCam: null
+    };
+
+    function getSiteLayout() {
+      const fSlabL = state.footSlabL, fSlabW = state.footSlabW;
+      const bSlabL = state.basketSlabL, bSlabW = state.basketSlabW;
+      const fL = state.footL, fW = state.footW;
+      const bL = state.basketL, bW = state.basketW;
+
+      const eastU = 23.0;
+      const footSlab = {
+        u0: eastU - fSlabL, // -4.40
+        u1: eastU,          // +23.00
+        v0: -3.20,
+        v1: -3.20 + fSlabW  // +15.40
+      };
+      const footCu = (footSlab.u0 + footSlab.u1) * 0.5;
+      const footCv = (footSlab.v0 + footSlab.v1) * 0.5;
+
+      const basketSlab = {
+        u0: eastU - bSlabL,       // -16.50 (12.10 m further West than Terrain A)
+        u1: eastU,                // +23.00
+        v0: footSlab.v0 - bSlabW, // -27.17
+        v1: footSlab.v0           // -3.20
+      };
+      const basketCu = (basketSlab.u0 + basketSlab.u1) * 0.5;
+      const basketCv = (basketSlab.v0 + basketSlab.v1) * 0.5;
+
+      return { fL, fW, bL, bW, footCu, footCv, basketCu, basketCv, footSlab, basketSlab };
+    }
+
+    function getParkedCars(lay) {
+      const baseV = lay.footSlab.v1 + 5.2;
+      return [
+        { u: -13.5, v: baseV,       len: 4.3, wid: 1.8,  col: '#F4F4F5' },
+        { u: -8.5,  v: baseV + 0.3, len: 4.4, wid: 1.8,  col: '#CBD5E1' },
+        { u: -3.2,  v: baseV - 0.2, len: 4.2, wid: 1.8,  col: '#3F3F46' },
+        { u:  3.0,  v: baseV + 0.4, len: 4.5, wid: 1.85, col: '#1E3A5F' },
+        { u:  9.2,  v: baseV + 0.1, len: 4.3, wid: 1.8,  col: '#7F1D1D' },
+        { u: 15.0,  v: baseV - 0.3, len: 4.4, wid: 1.8,  col: '#D6C7AE' }
+      ];
+    }
+
+    function getStegCabin(lay) {
+      return {
+        u0: lay.footSlab.u1 + 2.2,
+        u1: lay.footSlab.u1 + 7.0,
+        v0: lay.footSlab.v1 - 1.2,
+        v1: lay.footSlab.v1 + 3.4,
+        h: 5.2,
+        wallU0: lay.footSlab.u1 + 2.2,
+        wallU1: lay.footSlab.u1 + 2.55,
+        wallV0: lay.footSlab.v1 - 4.4,
+        wallV1: lay.footSlab.v1 - 1.2,
+        wallH: 2.3
+      };
+    }
+
+    function getBasketFibaSpecs() {
+      const L = state.basketL, W = state.basketW, halfL = L / 2, halfW = W / 2;
+      const backboardOffset = 1.20, rimOffset = 1.575;
+      const keyDepth = 5.80, keyWidth = 4.90, ftRadius = 1.80, centerRadius = 1.80, restrictedRadius = 1.25;
+      const cornerY = halfW - 0.90;
+      const R3 = 6.75;
+      const cornerAngle = Math.asin(cornerY / R3);
+      return { L, W, halfL, halfW, backboardOffset, rimOffset, keyDepth, keyWidth, ftRadius, centerRadius, restrictedRadius, R3, cornerY, cornerAngle };
+    }
+
+    const LIGHTING = {
+      day: { skyTop: '#569EE0', skyBottom: '#D8ECFF', sunDir: norm3([0.52, -0.46, 0.72]), ambient: 0.58, diffuse: 0.42, tint: [1, 1, 1] },
+      sunset: { skyTop: '#24345C', skyBottom: '#F29F58', sunDir: norm3([0.82, -0.32, 0.32]), ambient: 0.48, diffuse: 0.50, tint: [1.06, 0.92, 0.80] },
+      night: { skyTop: '#070E1F', skyBottom: '#162544', sunDir: norm3([0.2, -0.2, 0.95]), ambient: 0.30, diffuse: 0.30, tint: [0.68, 0.76, 0.95] }
+    };
+
+    const HOUSE_COLORS = ['#EFECE6', '#E5DCC8', '#F3F1EC', '#DDD4C0'];
+
+    function norm3(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+    function sub3(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+    function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+    function cross3(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+    function hexToRgb(hex) { const n = parseInt(hex.replace('#', ''), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+    function shadeColor(hex, normal, alpha = 1, boostNight = false) {
+      const light = LIGHTING[state.lighting];
+      const [r, g, b] = hexToRgb(hex);
+      const ndotl = Math.max(0, dot3(normal, light.sunDir));
+      let factor = light.ambient + light.diffuse * ndotl;
+      if (state.lighting === 'night' && state.opts.lights && boostNight) factor = Math.min(1.06, factor + 0.38);
+      const rr = Math.min(255, Math.round(r * factor * light.tint[0]));
+      const gg = Math.min(255, Math.round(g * factor * light.tint[1]));
+      const bb = Math.min(255, Math.round(b * factor * light.tint[2]));
+      return alpha < 1 ? `rgba(${rr},${gg},${bb},${alpha})` : `rgb(${rr},${gg},${bb})`;
+    }
+
+    // =========================================================================
+    // CAMERA, 3D PROJECTION & NEAR-PLANE CLIPPING
+    // =========================================================================
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    let viewW = 900, viewH = 560;
+    const NEAR_Z = 0.45;
+
+    function computeCameraBasis() {
+      const { yaw, pitch, dist, targetX, targetY, targetZ } = state.cam;
+      const pos = [
+        targetX + dist * Math.cos(pitch) * Math.cos(yaw),
+        targetY + dist * Math.cos(pitch) * Math.sin(yaw),
+        targetZ + dist * Math.sin(pitch)
+      ];
+      const forward = norm3(sub3([targetX, targetY, targetZ], pos));
+      const worldUp = pitch > 1.48 ? [-Math.cos(yaw), -Math.sin(yaw), 0.1] : [0, 0, 1];
+      const right = norm3(cross3(forward, worldUp));
+      const up = norm3(cross3(right, forward));
+      return { pos, forward, right, up, focal: Math.min(viewW, viewH) * 0.94 };
+    }
+
+    function toCamSpace(pt, cam) {
+      const rel = sub3(pt, cam.pos);
+      return [dot3(rel, cam.right), dot3(rel, cam.up), dot3(rel, cam.forward)];
+    }
+    function projectCamPt(cp, cam) {
+      const s = cam.focal / cp[2];
+      return { x: viewW * 0.5 + cp[0] * s, y: viewH * 0.5 - cp[1] * s, z: cp[2], s };
+    }
+    function clipPolyNear(camPts) {
+      const out = [], n = camPts.length;
+      for (let i = 0; i < n; i++) {
+        const A = camPts[i], B = camPts[(i + 1) % n];
+        const inA = A[2] >= NEAR_Z, inB = B[2] >= NEAR_Z;
+        if (inA && inB) out.push(B);
+        else if (inA && !inB) {
+          const t = (NEAR_Z - A[2]) / (B[2] - A[2]);
+          out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1]), NEAR_Z]);
+        } else if (!inA && inB) {
+          const t = (NEAR_Z - A[2]) / (B[2] - A[2]);
+          out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1]), NEAR_Z], B);
+        }
+      }
+      return out;
+    }
+    function clipSegNear(A, B) {
+      const inA = A[2] >= NEAR_Z, inB = B[2] >= NEAR_Z;
+      if (!inA && !inB) return null;
+      if (inA && inB) return [A, B];
+      const t = (NEAR_Z - A[2]) / (B[2] - A[2]);
+      const I = [A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1]), NEAR_Z];
+      return inA ? [A, I] : [I, B];
+    }
+    function project(pt, cam) {
+      const cp = toCamSpace(pt, cam);
+      if (cp[2] <= NEAR_Z) return null;
+      return projectCamPt(cp, cam);
+    }
+
+    const LAND_USE_POLYS = [
+      { col: '#7A8C57', pts: [[-520, -110], [-65, -105], [-130, -490], [-520, -490]] },
+      { col: '#947B5A', pts: [[-520, -150], [-250, -140], [-300, -490], [-520, -490]] },
+      { col: '#B59B78', pts: [[-520, 210], [-125, 225], [-120, -110], [-520, -110]] },
+      { col: '#8E9B65', pts: [[70, 235], [205, 235], [205, 375], [70, 375]] },
+      { col: '#9B7B58', pts: [[160, -315], [290, -335], [260, -460], [140, -450]] },
+      { col: '#DFC59D', pts: [L2W2(-18, 34), L2W2(33, 34), L2W2(33, 92), L2W2(-18, 92)] },
+      { col: '#CCA97F', pts: [L2W2(39, 34), L2W2(64, 34), L2W2(64, 86), L2W2(39, 86)] },
+      { col: '#D6CCBC', pts: [[20, -140], [105, -140], [95, -210], [15, -210]] }
+    ];
+
+    // =========================================================================
+    // 2D PLAN & 500M GIS MAP RENDERER
+    // =========================================================================
+    function render2D(isFull500) {
+      const lay = getSiteLayout(), bsp = getBasketFibaSpecs();
+      ctx.fillStyle = '#09090B';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const radius = isFull500 ? 540 : 56;
+      const scale = Math.min(viewW - 48, viewH - 48) / (radius * 2);
+      const cxWorld = isFull500 ? 0 : 2;
+      const cyWorld = isFull500 ? 0 : -4;
+      const toX = (x) => viewW * 0.5 + (x - cxWorld) * scale;
+      const toY = (y) => viewH * 0.5 - (y - cyWorld) * scale;
+
+      const fillPoly2D = (pts, fill, stroke = null, lw = 1) => {
+        ctx.beginPath();
+        ctx.moveTo(toX(pts[0][0]), toY(pts[0][1]));
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(toX(pts[i][0]), toY(pts[i][1]));
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      };
+
+      if (state.opts.piste || isFull500) {
+        for (const z of LAND_USE_POLYS) fillPoly2D(z.pts, z.col + '55');
+      }
+      for (const z of GIS.specialZones) {
+        if (z.k === 'site_parking') fillPoly2D(z.p, '#57534E', '#94A3B8', 1);
+        else if (z.k === 'sports_centre') fillPoly2D(z.p, '#334155', '#64748B', 1);
+        else if (z.k === 'stadium_pitch') fillPoly2D(z.p, '#2E7D4F', '#FFFFFF', 1.2);
+        else if (z.k === 'garden') fillPoly2D(z.p, '#4D8B55', '#166534', 1);
+        else if (z.k === 'mosque') fillPoly2D(z.p, '#E2E8F0', '#D4AF37', 1.4);
+      }
+      if (state.opts.houses) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const r of GIS.roads) {
+          ctx.beginPath(); ctx.moveTo(toX(r.p[0][0]), toY(r.p[0][1]));
+          for (let i = 1; i < r.p.length; i++) ctx.lineTo(toX(r.p[i][0]), toY(r.p[i][1]));
+          ctx.strokeStyle = r.k === 'major' ? '#64748B' : (r.k === 'res' ? '#334155' : '#44403C');
+          ctx.lineWidth = r.k === 'major' ? Math.max(3.5, 9 * scale) : (r.k === 'res' ? Math.max(1.5, 5.5 * scale) : Math.max(1.0, 3.0 * scale));
+          ctx.stroke();
+        }
+        ctx.restore();
+        for (const b of GIS.osmBuildings) fillPoly2D(b.p, '#475569', '#64748B', 0.8);
+        for (const h of GIS.genHouses) {
+          if (!isFull500 && h[7] === 2) continue;
+          const [cx, cy, bw, bd] = h, hw = bw / 2, hd = bd / 2;
+          fillPoly2D([
+            [cx + (-hw)*COS_A - (-hd)*SIN_A, cy + (-hw)*SIN_A + (-hd)*COS_A],
+            [cx + ( hw)*COS_A - (-hd)*SIN_A, cy + ( hw)*SIN_A + (-hd)*COS_A],
+            [cx + ( hw)*COS_A - ( hd)*SIN_A, cy + ( hw)*SIN_A + ( hd)*COS_A],
+            [cx + (-hw)*COS_A - ( hd)*SIN_A, cy + (-hw)*SIN_A + ( hd)*COS_A]
+          ], '#27272A', '#3F3F46', 0.6);
+        }
+      }
+
+      const drawSlab2D = (sl) => fillPoly2D([L2W2(sl.u0, sl.v0), L2W2(sl.u1, sl.v0), L2W2(sl.u1, sl.v1), L2W2(sl.u0, sl.v1)], '#B8B3A8', '#D4AF37', 1.2);
+      drawSlab2D(lay.footSlab);
+      drawSlab2D(lay.basketSlab);
+
+      const strokeLocal2D = (ptsUV, color, lw, close = false, dash = null) => {
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        const p0 = L2W2(ptsUV[0][0], ptsUV[0][1]);
+        ctx.moveTo(toX(p0[0]), toY(p0[1]));
+        for (let i = 1; i < ptsUV.length; i++) {
+          const pi = L2W2(ptsUV[i][0], ptsUV[i][1]);
+          ctx.lineTo(toX(pi[0]), toY(pi[1]));
+        }
+        if (close) ctx.closePath();
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
+        ctx.restore();
+      };
+      const fillLocal2D = (ptsUV, color) => fillPoly2D(ptsUV.map(([u, v]) => L2W2(u, v)), color);
+      const lw = Math.max(1.2, 0.08 * scale);
+
+      // Terrain A: Street Foot
+      const fu0 = lay.footCu - lay.fL/2, fu1 = lay.footCu + lay.fL/2, fv0 = lay.footCv - lay.fW/2, fv1 = lay.footCv + lay.fW/2;
+      if (state.surface === 'paint') fillLocal2D([[fu0,fv0],[fu1,fv0],[fu1,fv1],[fu0,fv1]], 'rgba(29,78,216,0.20)');
+      strokeLocal2D([[fu0,fv0],[fu1,fv0],[fu1,fv1],[fu0,fv1]], '#FFFFFF', lw, true);
+      strokeLocal2D([[lay.footCu, fv0], [lay.footCu, fv1]], '#FFFFFF', lw);
+      const fc2 = [];
+      for (let i = 0; i <= 36; i++) { const a = (i/36)*Math.PI*2; fc2.push([lay.footCu + Math.cos(a)*3.0, lay.footCv + Math.sin(a)*3.0]); }
+      strokeLocal2D(fc2, '#FFFFFF', lw);
+      const penD = Math.min(4.8, lay.fL*0.18), penW = Math.min(8.0, lay.fW*0.54);
+      strokeLocal2D([[fu0,lay.footCv-penW/2],[fu0+penD,lay.footCv-penW/2],[fu0+penD,lay.footCv+penW/2],[fu0,lay.footCv+penW/2]], '#FFFFFF', lw);
+      strokeLocal2D([[fu1,lay.footCv-penW/2],[fu1-penD,lay.footCv-penW/2],[fu1-penD,lay.footCv+penW/2],[fu1,lay.footCv+penW/2]], '#FFFFFF', lw);
+
+      // Terrain B: Street Basket (Official 5x5 FIBA)
+      const bu0 = lay.basketCu - bsp.halfL, bu1 = lay.basketCu + bsp.halfL, bv0 = lay.basketCv - bsp.halfW, bv1 = lay.basketCv + bsp.halfW;
+      const bc2 = [];
+      for (let i = 0; i <= 40; i++) { const a = (i/40)*Math.PI*2; bc2.push([lay.basketCu + Math.cos(a)*bsp.centerRadius, lay.basketCv + Math.sin(a)*bsp.centerRadius]); }
+      if (state.surface === 'paint') fillLocal2D(bc2, 'rgba(212,175,55,0.35)');
+      strokeLocal2D(bc2, '#F5D061', lw);
+      strokeLocal2D([[lay.basketCu, bv0], [lay.basketCu, bv1]], '#F5D061', lw);
+      for (const s of [-1, 1]) {
+        const baseU = lay.basketCu + s * bsp.halfL, ku = baseU - s * bsp.keyDepth, rimU = baseU - s * bsp.rimOffset;
+        const kRect = [[baseU, lay.basketCv-bsp.keyWidth/2],[ku, lay.basketCv-bsp.keyWidth/2],[ku, lay.basketCv+bsp.keyWidth/2],[baseU, lay.basketCv+bsp.keyWidth/2]];
+        if (state.surface === 'paint') fillLocal2D(kRect, 'rgba(29,78,216,0.34)');
+        strokeLocal2D(kRect, '#F5D061', lw, true);
+        const ftOut = [];
+        for (let i = 0; i <= 28; i++) { const a = -Math.PI/2 + (i/28)*Math.PI; ftOut.push([ku - s*Math.cos(a)*bsp.ftRadius, lay.basketCv + Math.sin(a)*bsp.ftRadius]); }
+        strokeLocal2D(ftOut, '#F5D061', lw);
+        const ftIn = [];
+        for (let i = 0; i <= 24; i++) { const a = -Math.PI/2 + (i/24)*Math.PI; ftIn.push([ku + s*Math.cos(a)*bsp.ftRadius, lay.basketCv + Math.sin(a)*bsp.ftRadius]); }
+        strokeLocal2D(ftIn, '#F5D061', lw * 0.9, false, [4, 4]);
+        const raPts = [];
+        for (let i = 0; i <= 24; i++) { const a = -Math.PI/2 + (i/24)*Math.PI; raPts.push([rimU - s*Math.cos(a)*bsp.restrictedRadius, lay.basketCv + Math.sin(a)*bsp.restrictedRadius]); }
+        strokeLocal2D(raPts, '#F5D061', lw * 0.9);
+        const arcJoinU = rimU - s * Math.cos(bsp.cornerAngle) * bsp.R3;
+        const tPts = [[baseU, lay.basketCv - bsp.cornerY], [arcJoinU, lay.basketCv - bsp.cornerY]];
+        for (let i = 1; i < 40; i++) { const a = -bsp.cornerAngle + (i/40)*(bsp.cornerAngle*2); tPts.push([rimU - s*Math.cos(a)*bsp.R3, lay.basketCv + Math.sin(a)*bsp.R3]); }
+        tPts.push([arcJoinU, lay.basketCv + bsp.cornerY], [baseU, lay.basketCv + bsp.cornerY]);
+        strokeLocal2D(tPts, '#F5D061', lw);
+      }
+      strokeLocal2D([[bu0,bv0],[bu1,bv0],[bu1,bv1],[bu0,bv1]], '#F5D061', lw * 1.1, true);
+
+      // Parked Cars & STEG Transformer Cabin in 2D Plan
+      if (state.opts.piste && !isFull500) {
+        for (const car of getParkedCars(lay)) {
+          const hw = car.wid / 2, hl = car.len / 2;
+          fillLocal2D([[car.u-hw,car.v-hl],[car.u+hw,car.v-hl],[car.u+hw,car.v+hl],[car.u-hw,car.v+hl]], car.col);
+          fillLocal2D([[car.u-hw*0.78,car.v-hl*0.45],[car.u+hw*0.78,car.v-hl*0.45],[car.u+hw*0.78,car.v+hl*0.35],[car.u-hw*0.78,car.v+hl*0.35]], '#18181B');
+        }
+        const st = getStegCabin(lay);
+        fillLocal2D([[st.u0,st.v0],[st.u1,st.v0],[st.u1,st.v1],[st.u0,st.v1]], '#111318');
+        strokeLocal2D([[st.u0,st.v0],[st.u1,st.v0],[st.u1,st.v1],[st.u0,st.v1]], '#FACC15', 1.4, true);
+        fillLocal2D([[st.wallU0,st.wallV0],[st.wallU1,st.wallV0],[st.wallU1,st.wallV1],[st.wallU0,st.wallV1]], '#E4E4E7');
+      }
+
+      if (state.opts.dims) {
+        const drawPill2D = (wx, wy, text, bg, fg) => {
+          const px = toX(wx), py = toY(wy);
+          ctx.save(); ctx.font = '700 11.5px Inter, ui-sans-serif, sans-serif';
+          const tw = ctx.measureText(text).width + 14;
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(px - tw/2, py - 10, tw, 20, 6); ctx.fill();
+          ctx.strokeStyle = 'rgba(212,175,55,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, px, py + 0.5);
+          ctx.restore();
+        };
+
+        if (isFull500) {
+          for (const [rad, col, lbl] of [[200, '#D4AF37', '200 m'], [500, '#DC2626', 'Rayon 500 m']]) {
+            ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.arc(toX(0), toY(0), rad * scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = '700 11px Inter, sans-serif';
+            ctx.fillText(lbl, toX(0) + 6, toY(rad) + 14); ctx.restore();
+          }
+          ctx.fillStyle = '#D4AF37'; ctx.beginPath(); ctx.arc(toX(0), toY(0), 6, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = '#050505'; ctx.lineWidth = 2; ctx.stroke();
+          drawPill2D(0, 24, 'PROJET LIONS CLUB (0 m)', 'rgba(10,10,12,0.94)', '#F5D061');
+          for (const lm of GIS.landmarks) {
+            ctx.fillStyle = lm.cat === 'school' ? '#EA580C' : (lm.cat === 'sport' ? '#16A34A' : '#E5C158');
+            ctx.beginPath(); ctx.arc(toX(lm.x), toY(lm.y), 4.5, 0, Math.PI * 2); ctx.fill();
+            drawPill2D(lm.x, lm.y + 18, `${lm.name} (${lm.d} m)`, 'rgba(10,10,12,0.90)', '#FAFAFA');
+          }
+        } else {
+          const fcW = L2W2(lay.footCu, lay.footCv), bcW = L2W2(lay.basketCu, lay.basketCv);
+          drawPill2D(fcW[0], fcW[1], 'TERRAIN A — FOOT : 27,40 × 18,60 m', 'rgba(10,10,12,0.92)', '#FAFAFA');
+          drawPill2D(bcW[0], bcW[1], 'TERRAIN B — BASKET : 39,50 × 23,97 m', 'rgba(10,10,12,0.92)', '#F5D061');
+          const pkW = L2W2(2, lay.footSlab.v1 + 9.2);
+          drawPill2D(pkW[0], pkW[1], 'Parking « La Piste » (6 voitures)', 'rgba(18,18,22,0.92)', '#E5C158');
+          if (state.opts.piste) {
+            const st = getStegCabin(lay);
+            const stW = L2W2((st.u0 + st.u1) * 0.5, st.v1 + 2.4);
+            drawPill2D(stW[0], stW[1], 'Poste STEG (Fresque)', 'rgba(17,19,24,0.92)', '#FACC15');
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3D GEOMETRY HELPERS
+    // =========================================================================
+    let drawList = [];
+    function pushPoly(pts, fill, stroke = null, strokeWidth = 1, zBias = 0) { drawList.push({ type: 'poly', pts, fill, stroke, strokeWidth, zBias }); }
+    function pushLine(a, b, stroke, width = 1.5, dash = null, zBias = 0) { drawList.push({ type: 'line', a, b, stroke, width, dash, zBias }); }
+    function pushLabel(pt, text, bg, fg) { drawList.push({ type: 'label', pt, text, bg, fg }); }
+
+    function addExtrudedPoly(ptsXY, z0, z1, wallCol, topCol, boostNight = false) {
+      const n = ptsXY.length, topPts = [];
+      for (let i = 0; i < n; i++) {
+        const a = ptsXY[i], b = ptsXY[(i + 1) % n];
+        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+        pushPoly([[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]], shadeColor(wallCol, [dy/len, -dx/len, 0], 1, boostNight));
+        topPts.push([a[0], a[1], z1]);
+      }
+      pushPoly(topPts, shadeColor(topCol, [0, 0, 1], 1, boostNight));
+    }
+
+    function addLocalBox(u0, v0, z0, u1, v1, z1, color, opts = {}) {
+      const alpha = opts.alpha ?? 1, stroke = opts.stroke ?? null, boost = opts.boostNight ?? true, topColor = opts.topColor ?? color;
+      const c00 = L2W2(u0, v0), c10 = L2W2(u1, v0), c11 = L2W2(u1, v1), c01 = L2W2(u0, v1);
+      const nU = [COS_A, SIN_A, 0], nV = [-SIN_A, COS_A, 0];
+      const faces = [
+        { pts: [[c00[0],c00[1],z1],[c10[0],c10[1],z1],[c11[0],c11[1],z1],[c01[0],c01[1],z1]], n: [0,0,1], c: topColor },
+        { pts: [[c00[0],c00[1],z0],[c10[0],c10[1],z0],[c10[0],c10[1],z1],[c00[0],c00[1],z1]], n: [-nV[0],-nV[1],0], c: color },
+        { pts: [[c11[0],c11[1],z0],[c01[0],c01[1],z0],[c01[0],c01[1],z1],[c11[0],c11[1],z1]], n: [nV[0],nV[1],0], c: color },
+        { pts: [[c01[0],c01[1],z0],[c00[0],c00[1],z0],[c00[0],c00[1],z1],[c01[0],c01[1],z1]], n: [-nU[0],-nU[1],0], c: color },
+        { pts: [[c10[0],c10[1],z0],[c11[0],c11[1],z0],[c11[0],c11[1],z1],[c10[0],c10[1],z1]], n: [nU[0],nU[1],0], c: color }
+      ];
+      for (const f of faces) pushPoly(f.pts, shadeColor(f.c, f.n, alpha, boost), stroke, opts.strokeWidth ?? 0.6);
+    }
+
+    function addWorldCylinder(cx, cy, z0, z1, r, segs, color, boostNight = false) {
+      const topPts = [];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i/segs)*Math.PI*2, a1 = ((i+1)/segs)*Math.PI*2, am = (a0+a1)*0.5;
+        pushPoly([
+          [cx+Math.cos(a0)*r, cy+Math.sin(a0)*r, z0], [cx+Math.cos(a1)*r, cy+Math.sin(a1)*r, z0],
+          [cx+Math.cos(a1)*r, cy+Math.sin(a1)*r, z1], [cx+Math.cos(a0)*r, cy+Math.sin(a0)*r, z1]
+        ], shadeColor(color, [Math.cos(am), Math.sin(am), 0], 1, boostNight));
+        topPts.push([cx+Math.cos(a0)*r, cy+Math.sin(a0)*r, z1]);
+      }
+      pushPoly(topPts, shadeColor(color, [0,0,1], 1, boostNight));
+    }
+
+    function drawPolyDirect(pts, cam, fill, stroke = null, strokeWidth = 1) {
+      const clipped = clipPolyNear(pts.map(p => toCamSpace(p, cam)));
+      if (clipped.length < 3) return;
+      const proj = clipped.map(cp => projectCamPt(cp, cam));
+      ctx.beginPath(); ctx.moveTo(proj[0].x, proj[0].y);
+      for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = strokeWidth; ctx.stroke(); }
+    }
+
+    function drawPolylineDirect(pts, cam, stroke, width = 2, close = false, dash = null) {
+      const camPts = pts.map(p => toCamSpace(p, cam));
+      const count = close ? camPts.length : camPts.length - 1;
+      ctx.save();
+      if (dash) ctx.setLineDash(dash);
+      ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      let any = false;
+      for (let i = 0; i < count; i++) {
+        const seg = clipSegNear(camPts[i], camPts[(i + 1) % camPts.length]);
+        if (!seg) continue;
+        const pa = projectCamPt(seg[0], cam), pb = projectCamPt(seg[1], cam);
+        ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
+        any = true;
+      }
+      if (any) ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 3D GROUND, ROADS & FIXED COURTS (TERRAIN A = FOOT, TERRAIN B = BASKET)
+    // =========================================================================
+    function drawGroundAndCourts3D(cam) {
+      const lay = getSiteLayout(), bsp = getBasketFibaSpecs(), upN = [0, 0, 1];
+      const R_GND = 620;
+
+      drawPolyDirect([[-R_GND,-R_GND,0],[R_GND,-R_GND,0],[R_GND,R_GND,0],[-R_GND,R_GND,0]], cam, shadeColor('#D8CCB8', upN, 1, false));
+
+      if (state.opts.piste || state.opts.houses) {
+        for (const z of LAND_USE_POLYS) drawPolyDirect(z.pts.map(([x,y]) => [x,y,0]), cam, shadeColor(z.col, upN, 1, false));
+      }
+
+      for (const z of GIS.specialZones) {
+        const pts3 = z.p.map(([x,y]) => [x,y,0]);
+        if (z.k === 'site_parking' && state.opts.piste) drawPolyDirect(pts3, cam, shadeColor('#C9B99F', upN, 1, false), shadeColor('#8C7E68', upN, 0.5, false), 1);
+        else if (z.k === 'sports_centre' && state.opts.houses) drawPolyDirect(pts3, cam, shadeColor('#D2C7B5', upN, 1, false));
+        else if (z.k === 'stadium_pitch' && state.opts.houses) drawPolyDirect(pts3, cam, shadeColor('#2E7D4F', upN, 1, false), shadeColor('#FFFFFF', upN, 0.9, false), 1.4);
+        else if (z.k === 'garden' && state.opts.houses) drawPolyDirect(pts3, cam, shadeColor('#558B58', upN, 1, false));
+      }
+
+      if (state.opts.houses) {
+        const majorCol = shadeColor('#47505C', upN, 1, false);
+        const resCol = shadeColor('#616A75', upN, 1, false);
+        const pathCol = shadeColor('#BFA98A', upN, 1, false);
+        const baseScale = Math.max(0.8, Math.min(2.4, 95 / state.cam.dist));
+        for (const r of GIS.roads) {
+          const pts3 = r.p.map(([x,y]) => [x,y,0]);
+          drawPolylineDirect(pts3, cam, r.k === 'major' ? majorCol : (r.k === 'res' ? resCol : pathCol), r.k === 'major' ? Math.max(3.2, 5.2*baseScale) : (r.k === 'res' ? Math.max(1.4, 3.0*baseScale) : Math.max(1.0, 1.8*baseScale)));
+        }
+      }
+
+      if (state.opts.dims && state.cam.dist > 110) {
+        const c500 = [], c200 = [];
+        for (let i = 0; i <= 72; i++) {
+          const a = (i / 72) * Math.PI * 2;
+          c500.push([Math.cos(a)*500, Math.sin(a)*500, 0.05]);
+          c200.push([Math.cos(a)*200, Math.sin(a)*200, 0.05]);
+        }
+        drawPolylineDirect(c500, cam, 'rgba(220, 38, 38, 0.78)', 2.2, false, [8, 6]);
+        drawPolylineDirect(c200, cam, 'rgba(212, 175, 55, 0.70)', 1.6, false, [6, 6]);
+      }
+
+      const drawConcreteSlab3D = (sl) => {
+        drawPolyDirect([L2W(sl.u0,sl.v0),L2W(sl.u1,sl.v0),L2W(sl.u1,sl.v1),L2W(sl.u0,sl.v1)], cam, shadeColor('#BDB8AD', upN, 1, true), shadeColor('#7D776C', upN, 0.75, false), 1.2);
+        if (state.cam.dist < 185) {
+          const jointCol = shadeColor('#6E695F', upN, 0.36, false);
+          for (let gu = Math.ceil(sl.u0 / 3.5) * 3.5; gu < sl.u1; gu += 3.5) drawPolylineDirect([L2W(gu,sl.v0), L2W(gu,sl.v1)], cam, jointCol, 0.85);
+          for (let gv = Math.ceil(sl.v0 / 3.5) * 3.5; gv < sl.v1; gv += 3.5) drawPolylineDirect([L2W(sl.u0,gv), L2W(sl.u1,gv)], cam, jointCol, 0.85);
+        }
+      };
+      drawConcreteSlab3D(lay.footSlab);
+      drawConcreteSlab3D(lay.basketSlab);
+
+      const lineW = Math.max(1.2, Math.min(2.6, 88 / state.cam.dist));
+      const whiteLine = shadeColor('#FFFFFF', upN, 0.96, true);
+      const goldLine = shadeColor('#F5D061', upN, 0.96, true);
+
+      // Terrain A: Street Foot
+      const fu0 = lay.footCu - lay.fL/2, fu1 = lay.footCu + lay.fL/2, fv0 = lay.footCv - lay.fW/2, fv1 = lay.footCv + lay.fW/2;
+      if (state.surface === 'paint') drawPolyDirect([L2W(fu0,fv0),L2W(fu1,fv0),L2W(fu1,fv1),L2W(fu0,fv1)], cam, shadeColor('#1D4ED8', upN, 0.16, true));
+      drawPolylineDirect([L2W(fu0,fv0),L2W(fu1,fv0),L2W(fu1,fv1),L2W(fu0,fv1)], cam, whiteLine, lineW*1.1, true);
+      drawPolylineDirect([L2W(lay.footCu,fv0),L2W(lay.footCu,fv1)], cam, whiteLine, lineW);
+      const fcPts = [];
+      for (let i = 0; i < 48; i++) { const a = (i/48)*Math.PI*2; fcPts.push(L2W(lay.footCu + Math.cos(a)*3.0, lay.footCv + Math.sin(a)*3.0)); }
+      drawPolylineDirect(fcPts, cam, whiteLine, lineW, true);
+      const penD = Math.min(4.8, lay.fL*0.18), penW = Math.min(8.0, lay.fW*0.54);
+      drawPolylineDirect([L2W(fu0,lay.footCv-penW/2),L2W(fu0+penD,lay.footCv-penW/2),L2W(fu0+penD,lay.footCv+penW/2),L2W(fu0,lay.footCv+penW/2)], cam, whiteLine, lineW);
+      drawPolylineDirect([L2W(fu1,lay.footCv-penW/2),L2W(fu1-penD,lay.footCv-penW/2),L2W(fu1-penD,lay.footCv+penW/2),L2W(fu1,lay.footCv+penW/2)], cam, whiteLine, lineW);
+
+      // Terrain B: Street Basket (Official 5x5 FIBA)
+      const bu0 = lay.basketCu - bsp.halfL, bu1 = lay.basketCu + bsp.halfL, bv0 = lay.basketCv - bsp.halfW, bv1 = lay.basketCv + bsp.halfW;
+      const bcPts = [];
+      for (let i = 0; i < 48; i++) { const a = (i/48)*Math.PI*2; bcPts.push(L2W(lay.basketCu + Math.cos(a)*bsp.centerRadius, lay.basketCv + Math.sin(a)*bsp.centerRadius)); }
+      if (state.surface === 'paint') drawPolyDirect(bcPts, cam, shadeColor('#D4AF37', upN, 0.35, true), goldLine, lineW);
+      else drawPolylineDirect(bcPts, cam, goldLine, lineW, true);
+      drawPolylineDirect([L2W(lay.basketCu,bv0), L2W(lay.basketCu,bv1)], cam, goldLine, lineW);
+
+      for (const s of [-1, 1]) {
+        const baseU = lay.basketCu + s*bsp.halfL, ku = baseU - s*bsp.keyDepth, rimU = baseU - s*bsp.rimOffset, boardU = baseU - s*bsp.backboardOffset;
+        const kPts = [L2W(baseU,lay.basketCv-bsp.keyWidth/2), L2W(ku,lay.basketCv-bsp.keyWidth/2), L2W(ku,lay.basketCv+bsp.keyWidth/2), L2W(baseU,lay.basketCv+bsp.keyWidth/2)];
+        if (state.surface === 'paint') drawPolyDirect(kPts, cam, shadeColor('#1D4ED8', upN, 0.32, true), goldLine, lineW);
+        else drawPolylineDirect(kPts, cam, goldLine, lineW, true);
+        const ftOut = [];
+        for (let i = 0; i <= 36; i++) { const a = -Math.PI/2 + (i/36)*Math.PI; ftOut.push(L2W(ku - s*Math.cos(a)*bsp.ftRadius, lay.basketCv + Math.sin(a)*bsp.ftRadius)); }
+        drawPolylineDirect(ftOut, cam, goldLine, lineW);
+        for (let d = 0; d < 9; d += 2) {
+          const a0 = -Math.PI/2 + (d/9)*Math.PI, a1 = -Math.PI/2 + ((d+0.72)/9)*Math.PI, seg = [];
+          for (let k = 0; k <= 5; k++) { const a = a0 + (k/5)*(a1-a0); seg.push(L2W(ku + s*Math.cos(a)*bsp.ftRadius, lay.basketCv + Math.sin(a)*bsp.ftRadius)); }
+          drawPolylineDirect(seg, cam, goldLine, lineW * 0.9);
+        }
+        const raPts = [L2W(boardU, lay.basketCv - bsp.restrictedRadius)];
+        for (let i = 0; i <= 28; i++) { const a = -Math.PI/2 + (i/28)*Math.PI; raPts.push(L2W(rimU - s*Math.cos(a)*bsp.restrictedRadius, lay.basketCv + Math.sin(a)*bsp.restrictedRadius)); }
+        raPts.push(L2W(boardU, lay.basketCv + bsp.restrictedRadius));
+        drawPolylineDirect(raPts, cam, goldLine, lineW * 0.9);
+        const arcPts = [L2W(baseU, lay.basketCv - bsp.cornerY)];
+        const arcJoinU = rimU - s*Math.cos(bsp.cornerAngle)*bsp.R3;
+        arcPts.push(L2W(arcJoinU, lay.basketCv - bsp.cornerY));
+        for (let i = 1; i < 48; i++) { const a = -bsp.cornerAngle + (i/48)*(bsp.cornerAngle*2); arcPts.push(L2W(rimU - s*Math.cos(a)*bsp.R3, lay.basketCv + Math.sin(a)*bsp.R3)); }
+        arcPts.push(L2W(arcJoinU, lay.basketCv + bsp.cornerY), L2W(baseU, lay.basketCv + bsp.cornerY));
+        drawPolylineDirect(arcPts, cam, goldLine, lineW);
+      }
+      drawPolylineDirect([L2W(bu0,bv0),L2W(bu1,bv0),L2W(bu1,bv1),L2W(bu0,bv1)], cam, goldLine, lineW*1.1, true);
+
+      if (state.lighting === 'night' && state.opts.lights) {
+        for (const [lu, lv] of [[lay.footCu, lay.footCv], [lay.basketCu-7, lay.basketCv], [lay.basketCu+7, lay.basketCv]]) {
+          const c = project(L2W(lu, lv, 0), cam);
+          if (!c) continue;
+          const rad = Math.max(36, (cam.focal / c.z) * 12);
+          const grad = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, rad);
+          grad.addColorStop(0, 'rgba(255, 248, 220, 0.25)');
+          grad.addColorStop(0.6, 'rgba(219, 234, 254, 0.08)');
+          grad.addColorStop(1, 'rgba(219, 234, 254, 0)');
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, Math.PI*2); ctx.fill();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3D SCENE OBJECTS
+    // =========================================================================
+    function buildScene3D(cam) {
+      drawList = [];
+      const lay = getSiteLayout(), bsp = getBasketFibaSpecs();
+      const closeDetail = state.cam.dist < 190;
+
+      // 1. Street Foot Goals (Terrain A)
+      if (state.opts.goals) {
+        const goalW = 3.0, goalH = 2.0, goalD = 1.05;
+        for (const s of [-1, 1]) {
+          const gu = lay.footCu + s*(lay.fL/2), backU = gu + s*goalD, v0 = lay.footCv - goalW/2, v1 = lay.footCv + goalW/2;
+          pushLine(L2W(gu,v0,0), L2W(gu,v0,goalH), '#F8FAFC', 3.0);
+          pushLine(L2W(gu,v1,0), L2W(gu,v1,goalH), '#F8FAFC', 3.0);
+          pushLine(L2W(gu,v0,goalH), L2W(gu,v1,goalH), '#F8FAFC', 3.2);
+          if (closeDetail) {
+            pushLine(L2W(gu,v0,goalH), L2W(backU,v0,goalH-0.15), '#CBD5E1', 1.8);
+            pushLine(L2W(gu,v1,goalH), L2W(backU,v1,goalH-0.15), '#CBD5E1', 1.8);
+            pushLine(L2W(backU,v0,0), L2W(backU,v0,goalH-0.15), '#CBD5E1', 1.8);
+            pushLine(L2W(backU,v1,0), L2W(backU,v1,goalH-0.15), '#CBD5E1', 1.8);
+            pushPoly([L2W(gu,v0,0),L2W(backU,v0,0),L2W(backU,v0,goalH-0.15),L2W(gu,v0,goalH)],'rgba(255,255,255,0.22)','rgba(226,232,240,0.55)',0.8);
+            pushPoly([L2W(gu,v1,0),L2W(backU,v1,0),L2W(backU,v1,goalH-0.15),L2W(gu,v1,goalH)],'rgba(255,255,255,0.22)','rgba(226,232,240,0.55)',0.8);
+            pushPoly([L2W(backU,v0,0),L2W(backU,v1,0),L2W(backU,v1,goalH-0.15),L2W(backU,v0,goalH-0.15)],'rgba(255,255,255,0.28)','rgba(226,232,240,0.55)',0.8);
+          }
+        }
+      }
+
+      // 2. Basketball Hoops (Terrain B)
+      if (state.opts.hoops) {
+        for (const s of [-1, 1]) {
+          const baseU = lay.basketCu + s*bsp.halfL, poleU = baseU + s*0.95, boardU = baseU - s*bsp.backboardOffset, rimU = baseU - s*bsp.rimOffset, cv = lay.basketCv;
+          addLocalBox(poleU-0.12, cv-0.12, 0, poleU+0.12, cv+0.12, 3.35, '#1E293B');
+          addLocalBox(poleU-0.16, cv-0.16, 0.25, poleU+0.16, cv+0.16, 2.05, '#1D4ED8', { topColor: '#F5D061' });
+          addLocalBox(Math.min(poleU, boardU), cv-0.07, 3.18, Math.max(poleU, boardU), cv+0.07, 3.34, '#334155');
+          const bt = 0.05;
+          addLocalBox(boardU-(s>0?0:bt), cv-0.90, 2.90, boardU+(s>0?bt:0), cv+0.90, 3.95, '#F1F5F9', { alpha: 0.78, stroke: '#FFFFFF', strokeWidth: 1.2 });
+          if (closeDetail) {
+            for (let i = 0; i < 16; i++) {
+              const a0 = (i/16)*Math.PI*2, a1 = ((i+1)/16)*Math.PI*2;
+              const p0 = L2W(rimU + Math.cos(a0)*0.23, cv + Math.sin(a0)*0.23, 3.05);
+              const p1 = L2W(rimU + Math.cos(a1)*0.23, cv + Math.sin(a1)*0.23, 3.05);
+              pushLine(p0, p1, '#F97316', 2.1);
+              if (i % 2 === 0) pushLine(p0, L2W(rimU + Math.cos(a0+0.15)*0.13, cv + Math.sin(a0+0.15)*0.13, 2.62), 'rgba(255,255,255,0.85)', 0.9);
+            }
+          }
+        }
+      }
+
+      // 3. Perimeter Fence
+      if (state.opts.fence) {
+        const fh = 4.0;
+        const addFenceLocal = (u0, v0, u1, v1) => {
+          const p0 = L2W(u0, v0, 0), p1 = L2W(u1, v1, 0), p2 = L2W(u1, v1, fh), p3 = L2W(u0, v0, fh);
+          pushPoly([p0, p1, p2, p3], 'rgba(148,163,184,0.11)', 'rgba(51,65,85,0.45)', 1.1);
+          pushLine(p3, p2, 'rgba(30,41,59,0.8)', 1.8);
+          if (closeDetail) {
+            const steps = Math.max(1, Math.round(Math.hypot(u1-u0, v1-v0) / 4.0));
+            for (let i = 0; i <= steps; i++) {
+              const t = i/steps;
+              pushLine(L2W(u0+(u1-u0)*t, v0+(v1-v0)*t, 0), L2W(u0+(u1-u0)*t, v0+(v1-v0)*t, fh), 'rgba(30,41,59,0.7)', 1.6);
+            }
+          }
+        };
+        addFenceLocal(lay.basketSlab.u1, lay.basketSlab.v0, lay.footSlab.u1, lay.footSlab.v1);
+        addFenceLocal(lay.footSlab.u0, lay.footSlab.v1, lay.footSlab.u1, lay.footSlab.v1);
+        addFenceLocal(lay.basketSlab.u0, lay.basketSlab.v0, lay.basketSlab.u0, lay.basketSlab.v1);
+      }
+
+      // 4. LED Masts (4 x 8 m)
+      if (state.opts.lights) {
+        const mh = 8.0;
+        for (const [mu, mv, du, dv] of [
+          [lay.basketSlab.u0-0.6, lay.basketSlab.v0-0.6, 1, 1],
+          [lay.basketSlab.u1+0.6, lay.basketSlab.v0-0.6, -1, 1],
+          [lay.footSlab.u0-0.6,   lay.footSlab.v1+0.6, 1, -1],
+          [lay.footSlab.u1+0.6,   lay.footSlab.v1+0.6, -1, -1]
+        ]) {
+          const w = L2W2(mu, mv);
+          addWorldCylinder(w[0], w[1], 0, mh, 0.14, 6, '#334155', false);
+          const hw = L2W2(mu + du*0.6, mv + dv*0.6);
+          pushLine([w[0], w[1], mh-0.1], [hw[0], hw[1], mh+0.1], '#1E293B', 2.4);
+          addLocalBox(mu+du*0.6-0.3, mv+dv*0.6-0.22, mh, mu+du*0.6+0.3, mv+dv*0.6+0.22, mh+0.24, state.lighting==='night'?'#FEF9C3':'#CBD5E1', { topColor: '#1E293B', boostNight: true });
+        }
+      }
+
+      // 5. Benches & Water Fountain
+      if (state.opts.benches && closeDetail) {
+        for (const [bu, bv] of [[lay.basketCu-6.5, lay.basketSlab.v0-1.1], [lay.basketCu+6.5, lay.basketSlab.v0-1.1], [lay.footSlab.u0-1.3, lay.footCv]]) {
+          addLocalBox(bu-1.2, bv-0.28, 0.42, bu+1.2, bv+0.28, 0.52, '#E2E8F0');
+          addLocalBox(bu-0.95, bv-0.20, 0, bu-0.75, bv+0.20, 0.42, '#94A3B8');
+          addLocalBox(bu+0.75, bv-0.20, 0, bu+0.95, bv+0.20, 0.42, '#94A3B8');
+        }
+        addLocalBox(lay.basketCu-0.25, lay.basketSlab.v0-1.35, 0, lay.basketCu+0.25, lay.basketSlab.v0-0.85, 1.05, '#0284C7', { topColor: '#E0F2FE' });
+      }
+
+      // 6. Lions Club Phoenix Sud Signage Totem
+      if (state.opts.lions) {
+        const su = lay.footSlab.u0 - 2.0, sv = lay.footSlab.v1 - 1.8;
+        addLocalBox(su-0.16, sv-1.8, 0, su+0.16, sv+1.8, 2.9, '#1D4ED8', { topColor: '#F5D061' });
+        addLocalBox(su+0.16, sv-1.5, 0.5, su+0.24, sv+1.5, 2.35, '#F5D061');
+        if (state.opts.dims && closeDetail) {
+          pushLabel(L2W(su, sv, 3.4), 'LIONS CLUB PHOENIX SUD — BEJAOUA', 'rgba(10, 10, 12, 0.92)', '#F5D061');
+        }
+      }
+
+      // 7. Trees, 6 Parked Cars & STEG Transformer Cabin with Graffiti Mural
+      if (state.opts.piste) {
+        const siteTrees = [
+          [lay.footSlab.u0 - 2.4, lay.basketSlab.v1 + 2.2, 1.8, 3.6],
+          [lay.footSlab.u1 + 2.8, lay.footCv - 4.0, 2.1, 4.6],
+          [lay.basketSlab.u1 + 2.6, lay.basketCv + 5.5, 2.3, 5.0],
+          [lay.basketSlab.u1 + 2.4, lay.basketCv - 2.0, 2.5, 5.2],
+          [lay.basketSlab.u1 + 2.0, lay.basketCv - 9.0, 2.2, 4.6],
+          [lay.basketCu - 4.0, lay.basketSlab.v0 - 2.2, 1.6, 3.4],
+          [lay.basketSlab.u0 - 3.0, lay.basketCv + 6.0, 1.9, 4.2],
+          [lay.basketSlab.u0 - 3.2, lay.basketCv - 3.0, 2.1, 4.5]
+        ];
+        for (const [tu, tv, rad, h] of siteTrees) {
+          const w = L2W2(tu, tv);
+          addWorldCylinder(w[0], w[1], 0, h * 0.48, 0.20, 6, '#6B4F3A', false);
+          addLocalBox(tu-rad*0.75, tv-rad*0.75, h*0.44, tu+rad*0.75, tv+rad*0.75, h*0.82, '#346845', { topColor: '#48885C', boostNight: false });
+          addLocalBox(tu-rad*0.52, tv-rad*0.52, h*0.78, tu+rad*0.52, tv+rad*0.52, h, '#48885C', { topColor: '#5EA372', boostNight: false });
+        }
+
+        // 6 Parked Cars in 'La Piste' Northern Parking Lot
+        for (const car of getParkedCars(lay)) {
+          const hw = car.wid / 2, hl = car.len / 2;
+          addLocalBox(car.u - hw, car.v - hl, 0.28, car.u + hw, car.v + hl, 0.92, car.col, { boostNight: false });
+          addLocalBox(car.u - hw * 0.84, car.v - hl * 0.48, 0.92, car.u + hw * 0.84, car.v + hl * 0.34, 1.44, '#18181B', { topColor: car.col, boostNight: false });
+          if (closeDetail) {
+            for (const wu of [car.u - hw + 0.08, car.u + hw - 0.08]) {
+              for (const wv of [car.v - hl * 0.62, car.v + hl * 0.62]) {
+                addLocalBox(wu - 0.14, wv - 0.30, 0, wu + 0.14, wv + 0.30, 0.48, '#09090B', { boostNight: false });
+              }
+            }
+            addLocalBox(car.u - hw * 0.72, car.v - hl - 0.04, 0.50, car.u - hw * 0.36, car.v - hl, 0.68, '#FEF9C3', { boostNight: true });
+            addLocalBox(car.u + hw * 0.36, car.v - hl - 0.04, 0.50, car.u + hw * 0.72, car.v - hl, 0.68, '#FEF9C3', { boostNight: true });
+            addLocalBox(car.u - hw * 0.72, car.v + hl, 0.52, car.u - hw * 0.36, car.v + hl + 0.04, 0.68, '#DC2626', { boostNight: true });
+            addLocalBox(car.u + hw * 0.36, car.v + hl, 0.52, car.u + hw * 0.72, car.v + hl + 0.04, 0.68, '#DC2626', { boostNight: true });
+          }
+        }
+
+        // STEG Transformer Cabin with Graffiti Mural (replaces old metal pylon)
+        const st = getStegCabin(lay);
+        addLocalBox(st.u0, st.v0, 0, st.u1, st.v1, st.h, '#111318', { topColor: '#27272A', boostNight: false });
+        addLocalBox(st.u0 - 0.08, st.v0 - 0.08, st.h, st.u1 + 0.08, st.v1 + 0.08, st.h + 0.32, '#1F2937', { boostNight: false });
+        addLocalBox(st.wallU0, st.wallV0, 0, st.wallU1, st.wallV1, st.wallH, '#E4E4E7', { topColor: '#CBD5E1', boostNight: false });
+
+        const fx = st.u0 - 0.06;
+        addLocalBox(fx - 0.04, st.v0 + 0.35, 3.85, fx, st.v1 - 0.35, 4.75, '#FACC15', { boostNight: true });
+        addLocalBox(fx - 0.05, st.v0 + 0.55, 2.05, fx, st.v0 + 2.15, 3.60, '#0EA5E9', { boostNight: true });
+        addLocalBox(fx - 0.06, st.v0 + 1.55, 2.30, fx, st.v1 - 0.80, 3.55, '#F97316', { boostNight: true });
+        addLocalBox(fx - 0.07, st.v0 + 1.25, 2.55, fx, st.v1 - 1.35, 3.25, '#FAFAFA', { boostNight: true });
+        addLocalBox(fx - 0.05, st.v0 + 0.40, 0.65, fx, st.v1 - 0.40, 1.65, '#DC2626', { boostNight: true });
+        addLocalBox(fx - 0.07, st.v0 + 0.70, 0.90, fx, st.v1 - 0.70, 1.35, '#F59E0B', { boostNight: true });
+
+        addLocalBox(st.u0 + 1.1, st.v0 - 0.05, 0.20, st.u0 + 2.5, st.v0, 2.35, '#334155', { boostNight: false });
+        addLocalBox(st.u0 + 2.9, st.v0 - 0.05, 2.80, st.u0 + 4.1, st.v0, 3.55, '#475569', { boostNight: false });
+
+        if (state.opts.dims && closeDetail) {
+          pushLabel(L2W((st.u0 + st.u1) * 0.5, (st.v0 + st.v1) * 0.5, st.h + 1.1), 'Poste STEG (Fresque)', 'rgba(17, 19, 24, 0.92)', '#FACC15');
+        }
+      }
+
+      // 8. Real 500m Neighborhood Buildings (OSM + Bejaoua Fabric)
+      if (state.opts.houses) {
+        for (const b of GIS.osmBuildings) {
+          addExtrudedPoly(b.p, 0, b.h, b.h >= 10 ? '#F1EFEA' : '#E8E2D5', '#D4CFC4', false);
+        }
+        for (const z of GIS.specialZones) {
+          if (z.k === 'mosque') {
+            addExtrudedPoly(z.p, 0, 7.5, '#F8FAFC', '#E2E8F0', false);
+            const mx = z.p.reduce((s, p) => s + p[0], 0) / z.p.length;
+            const my = z.p.reduce((s, p) => s + p[1], 0) / z.p.length;
+            addWorldCylinder(mx, my, 7.5, 10.5, 4.2, 8, '#F8FAFC', false);
+            addWorldCylinder(mx + 6, my + 5, 0, 19.0, 1.3, 4, '#F1F5F9', false);
+          }
+        }
+        for (const wy of [-152, -168, -184]) {
+          addExtrudedPoly([[32, wy], [86, wy-16], [83, wy-24], [29, wy-8]], 0, 8.2, '#F1F5F9', '#CBD5E1', false);
+        }
+        const showFar = state.cam.dist > 85;
+        for (const h of GIS.genHouses) {
+          const [cx, cy, bw, bd, bh, colI, flags, tier] = h;
+          if (tier === 2 && !showFar) continue;
+          const hw = bw / 2, hd = bd / 2;
+          const pts = [
+            [cx + (-hw)*COS_A - (-hd)*SIN_A, cy + (-hw)*SIN_A + (-hd)*COS_A],
+            [cx + ( hw)*COS_A - (-hd)*SIN_A, cy + ( hw)*SIN_A + (-hd)*COS_A],
+            [cx + ( hw)*COS_A - ( hd)*SIN_A, cy + ( hw)*SIN_A + ( hd)*COS_A],
+            [cx + (-hw)*COS_A - ( hd)*SIN_A, cy + (-hw)*SIN_A + ( hd)*COS_A]
+          ];
+          addExtrudedPoly(pts, 0, bh, HOUSE_COLORS[colI], '#D6D0C4', false);
+          if (tier === 1 && closeDetail) {
+            if (flags & 1) addExtrudedPoly(pts, bh - 0.35, bh + 0.1, '#A33B2E', '#D6D0C4', false);
+            if (flags & 2) addExtrudedPoly([[cx-2.2,cy-2.0],[cx+2.2,cy-2.0],[cx+2.2,cy+2.0],[cx-2.2,cy+2.0]], bh, bh + 2.2, '#B3563D', '#8E412E', false);
+          }
+        }
+      }
+
+      // 9. 3D Labels & 500m Landmarks
+      if (state.opts.dims) {
+        const pillBg = 'rgba(10, 10, 12, 0.92)';
+        const pillFg = '#FAFAFA';
+        if (state.cam.dist < 190) {
+          pushLabel(L2W(lay.footCu, lay.footCv, 0.8), 'Terrain A — Foot (27,40×18,60 m)', pillBg, pillFg);
+          pushLabel(L2W(lay.basketCu, lay.basketCv, 0.8), 'Terrain B — Basket (39,50×23,97 m)', pillBg, '#F5D061');
+          if (state.opts.piste) pushLabel(L2W(2, lay.footSlab.v1 + 7.5, 1.8), 'Parking « La Piste »', pillBg, '#E5C158');
+        } else {
+          pushLabel([0, 0, 14], 'PROJET LIONS CLUB — BEJAOUA (0 m)', 'rgba(212, 175, 55, 0.95)', '#09090B');
+        }
+        if (state.cam.dist > 85) {
+          for (const lm of GIS.landmarks) {
+            const bg = lm.cat === 'school' ? 'rgba(234, 88, 12, 0.92)'
+                     : lm.cat === 'sport'  ? 'rgba(22, 163, 74, 0.92)'
+                     : lm.cat === 'mosque' ? 'rgba(15, 118, 110, 0.92)'
+                     : 'rgba(10, 10, 12, 0.90)';
+            pushLine([lm.x, lm.y, 0], [lm.x, lm.y, 16], bg, 1.5);
+            pushLabel([lm.x, lm.y, 18], `${lm.name} (${lm.d} m)`, bg, '#FFFFFF');
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // MAIN RENDER DISPATCH
+    // =========================================================================
+    function render() {
+      if (state.viewMode === 'plan2d') { render2D(false); return; }
+      if (state.viewMode === 'map500') { render2D(true); return; }
+
+      const light = LIGHTING[state.lighting];
+      const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+      sky.addColorStop(0, light.skyTop);
+      sky.addColorStop(1, light.skyBottom);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const cam = computeCameraBasis();
+      drawGroundAndCourts3D(cam);
+      buildScene3D(cam);
+
+      const projected = [];
+      for (const item of drawList) {
+        if (item.type === 'poly') {
+          const clipped = clipPolyNear(item.pts.map(p => toCamSpace(p, cam)));
+          if (clipped.length >= 3) {
+            const pts2d = clipped.map(cp => projectCamPt(cp, cam));
+            let sumZ = 0; for (const q of pts2d) sumZ += q.z;
+            projected.push({ ...item, pts2d, depth: sumZ / pts2d.length + (item.zBias || 0) });
+          }
+        } else if (item.type === 'line') {
+          const seg = clipSegNear(toCamSpace(item.a, cam), toCamSpace(item.b, cam));
+          if (seg) {
+            const qa = projectCamPt(seg[0], cam), qb = projectCamPt(seg[1], cam);
+            projected.push({ ...item, qa, qb, depth: (qa.z + qb.z) * 0.5 + (item.zBias || 0) });
+          }
+        } else if (item.type === 'label') {
+          const q = project(item.pt, cam);
+          if (q) projected.push({ ...item, q, depth: -1000 });
+        }
+      }
+
+      projected.sort((a, b) => b.depth - a.depth);
+
+      for (const item of projected) {
+        if (item.type === 'poly') {
+          ctx.beginPath(); ctx.moveTo(item.pts2d[0].x, item.pts2d[0].y);
+          for (let i = 1; i < item.pts2d.length; i++) ctx.lineTo(item.pts2d[i].x, item.pts2d[i].y);
+          ctx.closePath();
+          if (item.fill) { ctx.fillStyle = item.fill; ctx.fill(); }
+          if (item.stroke) { ctx.strokeStyle = item.stroke; ctx.lineWidth = item.strokeWidth; ctx.stroke(); }
+        } else if (item.type === 'line') {
+          ctx.save(); ctx.beginPath();
+          if (item.dash) ctx.setLineDash(item.dash);
+          ctx.moveTo(item.qa.x, item.qa.y); ctx.lineTo(item.qb.x, item.qb.y);
+          ctx.strokeStyle = item.stroke; ctx.lineWidth = item.width; ctx.lineCap = 'round';
+          ctx.stroke(); ctx.restore();
+        } else if (item.type === 'label') {
+          ctx.save(); ctx.font = '700 12px Inter, ui-sans-serif, sans-serif';
+          const tw = ctx.measureText(item.text).width, bw = tw + 16, bh = 22;
+          ctx.fillStyle = item.bg;
+          ctx.beginPath(); ctx.roundRect(item.q.x - bw/2, item.q.y - bh/2, bw, bh, 6); ctx.fill();
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = item.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(item.text, item.q.x, item.q.y + 0.5);
+          ctx.restore();
+        }
+      }
+
+      drawCompass();
+      document.getElementById('hud-dist').textContent = `${Math.round(state.cam.dist)} m`;
+    }
+
+    function drawCompass() {
+      const cx = viewW - 34, cy = 34, r = 19;
+      ctx.save();
+      ctx.fillStyle = 'rgba(10,10,13,0.84)';
+      ctx.strokeStyle = 'rgba(212,175,55,0.55)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      const angle = -state.cam.yaw - Math.PI/2;
+      ctx.strokeStyle = '#F5D061'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle)*11, cy + Math.sin(angle)*11); ctx.stroke();
+      ctx.fillStyle = '#FAFAFA';
+      ctx.font = '800 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('N', cx + Math.cos(angle)*14.5, cy + Math.sin(angle)*14.5);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // INTERACTION & SMOOTH CAMERA ANIMATION
+    // =========================================================================
+    function tick() {
+      let dirty = false;
+      if (state.viewMode === '3d') {
+        if (state.autoRotate) { state.cam.yaw += 0.0038; dirty = true; }
+        if (state.targetCam) {
+          let done = true;
+          for (const k of ['yaw', 'pitch', 'dist', 'targetX', 'targetY', 'targetZ']) {
+            const diff = state.targetCam[k] - state.cam[k];
+            if (Math.abs(diff) > 0.002) { state.cam[k] += diff * 0.14; done = false; dirty = true; }
+            else state.cam[k] = state.targetCam[k];
+          }
+          if (done) state.targetCam = null;
+        }
+      }
+      if (dirty) render();
+      requestAnimationFrame(tick);
+    }
+
+    let dragging = false, lastX = 0, lastY = 0, pinchDist = null, lastTapTime = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      const now = Date.now();
+      if (e.pointerType === 'touch' && now - lastTapTime < 280) {
+        setCamera('global');
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+      if (state.viewMode !== '3d') setCamera('global');
+      dragging = true; state.autoRotate = false; state.targetCam = null; updateAutoRotateBtn();
+      lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging || state.viewMode !== '3d') return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      state.cam.yaw -= dx * 0.0068;
+      state.cam.pitch = Math.max(0.14, Math.min(1.52, state.cam.pitch + dy * 0.0058));
+      render();
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+    canvas.addEventListener('wheel', (e) => {
+      if (state.viewMode !== '3d') return;
+      e.preventDefault(); state.targetCam = null;
+      const step = Math.max(1.5, state.cam.dist * 0.0014 * Math.abs(e.deltaY));
+      state.cam.dist = Math.max(15, Math.min(620, state.cam.dist + Math.sign(e.deltaY) * step));
+      render();
+    }, { passive: false });
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchDist && state.viewMode === '3d') {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        state.cam.dist = Math.max(15, Math.min(620, state.cam.dist + (pinchDist - d) * Math.max(0.1, state.cam.dist * 0.004)));
+        pinchDist = d; render();
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // UI CONTROLS & BUDGET ESTIMATOR
+    // =========================================================================
+    function setSurface(mode) {
+      state.surface = mode;
+      document.getElementById('surf-raw').dataset.active = (mode === 'raw');
+      document.getElementById('surf-paint').dataset.active = (mode === 'paint');
+      syncUI(); render();
+    }
+
+    function setLighting(mode) {
+      state.lighting = mode;
+      ['day', 'sunset', 'night'].forEach(k => {
+        const el = document.getElementById('light-' + k);
+        const sep = k === 'sunset' ? ' border-x border-[#D4AF37]/25' : '';
+        el.className = k === mode
+          ? 'px-2.5 py-1.5 font-bold transition-colors cursor-pointer bg-gradient-to-br from-[#F5D061] to-[#D4AF37] text-[#09090B]' + sep
+          : 'px-2.5 py-1.5 font-medium transition-colors cursor-pointer text-[#E4E4E7] hover:text-[#F5D061]' + sep;
+      });
+      render();
+    }
+
+    function setCamera(preset) {
+      state.autoRotate = false; updateAutoRotateBtn(); state.activeCamBtn = preset;
+      ['global', 'radius500', 'plan2d', 'map500', 'foot', 'basket'].forEach(k => {
+        document.getElementById('cam-' + k).dataset.active = (k === preset);
+      });
+      if (preset === 'plan2d' || preset === 'map500') {
+        state.viewMode = preset; state.targetCam = null; render(); return;
+      }
+      state.viewMode = '3d';
+      const lay = getSiteLayout();
+      if (preset === 'global') state.targetCam = { yaw: -1.18, pitch: 0.56, dist: 76, targetX: 2, targetY: -2, targetZ: 1.0 };
+      else if (preset === 'radius500') state.targetCam = { yaw: -1.10, pitch: 0.72, dist: 460, targetX: 0, targetY: 0, targetZ: 0 };
+      else if (preset === 'foot') {
+        const fc = L2W2(lay.footCu, lay.footCv);
+        state.targetCam = { yaw: -1.25, pitch: 0.48, dist: 38, targetX: fc[0], targetY: fc[1], targetZ: 1.0 };
+      } else if (preset === 'basket') {
+        const bc = L2W2(lay.basketCu, lay.basketCv);
+        state.targetCam = { yaw: -1.05, pitch: 0.48, dist: 44, targetX: bc[0], targetY: bc[1], targetZ: 1.2 };
+      }
+      render();
+    }
+
+    function focusLandmark(x, y, dist) {
+      if (window.innerWidth < 1024) setMobileTab('view');
+      state.viewMode = '3d'; state.autoRotate = false; updateAutoRotateBtn();
+      ['global', 'radius500', 'plan2d', 'map500', 'foot', 'basket'].forEach(k => { document.getElementById('cam-' + k).dataset.active = false; });
+      state.targetCam = { yaw: -1.15, pitch: 0.55, dist, targetX: x * 0.55, targetY: y * 0.55, targetZ: 2.0 };
+      render();
+    }
+
+    function setMobileTab(tab) {
+      const vp = document.getElementById('panel-viewport');
+      const sb = document.getElementById('panel-sidebar');
+      const tView = document.getElementById('mob-tab-view');
+      const tInfo = document.getElementById('mob-tab-info');
+      if (tab === 'view') {
+        vp.classList.remove('hidden');
+        sb.classList.add('hidden');
+        tView.dataset.active = 'true';
+        tInfo.dataset.active = 'false';
+        resize();
+      } else {
+        vp.classList.add('hidden');
+        sb.classList.remove('hidden');
+        tView.dataset.active = 'false';
+        tInfo.dataset.active = 'true';
+      }
+    }
+
+    function zoomBy(delta) {
+      if (state.viewMode !== '3d') return;
+      state.targetCam = null;
+      state.cam.dist = Math.max(15, Math.min(620, state.cam.dist * (delta < 0 ? 0.78 : 1.28)));
+      render();
+    }
+
+    function toggleAutoRotate() {
+      if (state.viewMode !== '3d') setCamera('global');
+      state.autoRotate = !state.autoRotate; updateAutoRotateBtn();
+    }
+
+    function updateAutoRotateBtn() {
+      const btn = document.getElementById('btn-autorotate');
+      btn.className = state.autoRotate
+        ? 'btn-gold px-2.5 py-1 rounded-md cursor-pointer font-bold'
+        : 'btn-glass px-2.5 py-1 rounded-md cursor-pointer font-medium';
+    }
+
+    function onOptChange() {
+      for (const k of ['goals','hoops','fence','lights','benches','lions','piste','houses','dims']) {
+        state.opts[k] = document.getElementById('opt-' + k).checked;
+      }
+      syncUI(); render();
+    }
+
+    function syncUI() {
+      document.getElementById('hud-foot').textContent = '27,40 × 18,60 m';
+      document.getElementById('hud-basket').textContent = '39,50 × 23,97 m';
+      document.getElementById('hud-surface').textContent = state.surface === 'raw' ? 'Béton brut conservé' : 'Béton + peinture légère';
+
+      const items = [
+        { label: 'Sol existant conservé (sans revêtement)', min: 0, max: 0, highlight: true },
+        { label: state.surface === 'raw' ? 'Nettoyage & traçage lignes (Foot + Basket)' : 'Traçage lignes + peinture légère zones', min: state.surface === 'raw' ? 1400 : 3200, max: state.surface === 'raw' ? 2400 : 5200 }
+      ];
+      if (state.opts.hoops) items.push({ label: '2 paniers de basket extérieurs renforcés', min: 5200, max: 8200 });
+      if (state.opts.goals) items.push({ label: '2 cages street-foot acier + filets', min: 2200, max: 3600 });
+      if (state.opts.fence) items.push({ label: 'Clôture pare-ballons (zones critiques)', min: 6500, max: 10500 });
+      if (state.opts.lights) items.push({ label: 'Éclairage LED (4 mâts 8 m + coffret)', min: 9000, max: 14000 });
+      if (state.opts.benches) items.push({ label: 'Bancs béton/acier & point d’eau', min: 1500, max: 2800 });
+      if (state.opts.lions) items.push({ label: 'Fresque & signalétique Lions Club Phoenix Sud', min: 1400, max: 2600 });
+
+      const container = document.getElementById('budget-rows');
+      container.innerHTML = '';
+      let sumMin = 0, sumMax = 0;
+      for (const it of items) {
+        sumMin += it.min; sumMax += it.max;
+        const row = document.createElement('div');
+        row.className = 'flex items-start justify-between gap-2';
+        const priceStr = it.max === 0
+          ? '<span class="font-mono font-bold text-emerald-400 whitespace-nowrap">0 kDT</span>'
+          : `<span class="font-mono text-[#E4E4E7] whitespace-nowrap">${(it.min/1000).toFixed(1)}–${(it.max/1000).toFixed(1)} kDT</span>`;
+        row.innerHTML = `<span class="${it.highlight ? 'font-semibold text-emerald-400' : 'text-[#A1A1AA]'}">${it.label}</span>${priceStr}`;
+        container.appendChild(row);
+      }
+      document.getElementById('budget-total').textContent = `${(sumMin/1000).toFixed(1)} à ${(sumMax/1000).toFixed(1)} kTND`;
+    }
+
+    function exportPNG() {
+      const link = document.createElement('a');
+      link.download = `lions-phoenix-sud-bejaoua-oued-ellil-${state.viewMode}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function resize() {
+      const wrap = document.getElementById('canvas-wrap');
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(280, rect.width); viewH = Math.max(280, rect.height);
+      canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render();
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        document.getElementById('panel-viewport').classList.remove('hidden');
+        document.getElementById('panel-sidebar').classList.remove('hidden');
+      }
+      resize();
+    });
+    window.onload = function () { setLighting('day'); syncUI(); resize(); requestAnimationFrame(tick); };
+  </script>
+</body>
+</html>
